@@ -6,22 +6,21 @@
 replicaCount: 1
 
 image:
-  # -- Global image pullPolicy defined as default value when a container dont set
+  # -- Main image pullPolicy defined as default value when a container dont set
   # this value
   pullPolicy: IfNotPresent
   # -- Main image repository defined as default values when container dont set
   # this value
-  repository: nginx
+  repository: php-fpm
   # -- Main image tag defined as default values when container dont set
-  # this value. If empty ues Chart.appVersion
+  # this value. If empty uses Chart.appVersion
   tag: ""
-
 
 # -- Array of initContainers. Each element can use fields as explained by
 # `kubectl explain pod.spec.initContainers[]`
 initContainers: []
   # -- Key will be used as name of initContainers and other resources like
-  # configmaps, secrets or persistentVolumes. In this case **init-myservice** us used
+  # configmaps, secrets or persistentVolumes. In this case **init-myservice** is used
   # -
   #   name: init-myservice
   #   image:
@@ -31,8 +30,8 @@ initContainers: []
   #     pullPolicy: IfNotPresent
   #     # -- Overrides the image tag whose default is the chart appVersion.
   #     tag: "1.28"
-  #   # --Key value pairs created as environtment of container pod. This key has a
-  #   # higher precedense than `config.env` and `config.secretEnv`. It allows gotpl
+  #   # -- Key value pairs created as environment of container pod. This key has a
+  #   # higher precedence than `config.env` and `config.secretEnv`. It allows gotpl
   #   # expressions.
   #   env: {}
   #   command: ['sh', '-c', 'echo The app is running! && sleep 3600']
@@ -40,14 +39,15 @@ initContainers: []
 containers:
   # -- FPM container configuration. Key will be used as name of containers and
   # other resources like configmaps, secrets or persistentVolumes. In this case
-  # **app** us used
+  # **app** is used
+  # @default -- Application container fields
   app:
     image:
-      # -- Image to use for deploying
-      repository: php-fpm
+      # -- Image to use for deploying. Use main image.repository when not set
+      repository: ""
       # -- Image pullPolicy
       pullPolicy: IfNotPresent
-      # -- Overrides the image tag whose default is the main image or chart appVersion.
+      # -- Overrides the image tag whose default is main image:tag or chart appVersion.
       tag: ""
 
     # -- We usually recommend not to specify default resources and to leave this as
@@ -60,25 +60,58 @@ containers:
     #   cpu: 100m
     #   memory: 128Mi
 
-    # --Key value pairs created as environtment of container pod. This key has a
-    # higher precedense than `config.env` and `config.secretEnv`. It allows gotpl
+    # @schema
+    # additionalProperties: true
+    # @schema
+    # -- Key value pairs created as environment of container pod. This key has a
+    # higher precedence than `config.env` and `config.secretEnv`. It allows gotpl
     # expressions.
     env: {}
 
+    # -- Container configuration using Configmap and / or Secret
+    # @default -- { "env": {}, "envAnnotations": {}, "secretEnv": {} }
     config:
-      # --Key value pairs created using a ConfigMap and rendered as environment
-      # variables inside container.Allows gotpl expressions, for example:
-      # `MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Configmap annotations. Useful for helm hooks / ArgoCD waves
+      envAnnotations: {}
+
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Secret annotations. Useful for helm hooks / ArgoCD waves
+      secretEnvAnnotations: {}
+
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Key value pairs created using a ConfigMap and rendered as environment
+      # variables inside container. Allows gotpl expressions, for example:
+      # `MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+      # **Values requires to be quoted** when is not a string (Numbers and booleans)
+      # @default -- See values.yaml
       env: {}
         # MY_AWESOME_ENV_VAR: "my awesome var"
-        # MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
+        # MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
 
-      # --Sensitive Key value pairs created using a Secret and rendered as
-      # environment variables inside container.Allows gotpl expressions, for
-      # example: `MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Sensitive Key value pairs created using a Secret and rendered as
+      # environment variables inside container. Allows gotpl expressions, for
+      # example: `MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+      # **Values requires to be quoted** when is not a string (Numbers and booleans)
+      # @default -- See values.yaml
       secretEnv: {}
         # MY_SECRET_ENV_VAR: "supersecret"
         # MY_SECRET_TPL_ENV_VAR: "{{ .Values.global.superSecret }}"
+
+    # -- Array of container extra objects from where to set environment
+    # variables.
+    # `kubectl explain pod.spec.containers.envFrom`
+    extraEnvFrom: []
 
     # -- Array of container ports. Each element can use fields as explained by
     # `kubectl explain pod.spec.containers[].ports`
@@ -87,6 +120,9 @@ containers:
     #   containerPort: 8080
     #   protocol: TCP
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Enable persistence using a PersistentVolumeClaims. Dictionary keys are
     # used as volume names, and values is the configuration of each volume.
     persistence: {}
@@ -105,6 +141,7 @@ containers:
       #     #   storage: 1Gi
       #   # -- where volume should be mounted on. Required. For example: `/data`
       #   mountPath: ""
+
     # -- Array of extra volume mounts to be added to the container. Each element can use
     # fields as explained by `kubectl explain pod.spec.containers[].volumeMounts`
     extraVolumeMounts: []
@@ -112,10 +149,6 @@ containers:
       #   mountPath: /my/extra/path
       #   readOnly: true
 
-    # @schema
-    # additionalProperties: true
-    # @schema
-    # @ignored
     securityContext: {}
       # capabilities:
       #   drop:
@@ -126,21 +159,21 @@ containers:
 
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
-    livenessProbe: {}
-    #   exec:
-    #     command:
-    #       - php-fpm-healthcheck
-    #   initialDelaySeconds: 0
-    #   periodSeconds: 10
+    livenessProbe:
+      exec:
+        command:
+          - php-fpm-healthcheck
+      initialDelaySeconds: 0
+      periodSeconds: 10
 
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
-    readinessProbe: {}
-    #   exec:
-    #     command:
-    #       - php-fpm-healthcheck
-    #   initialDelaySeconds: 1
-    #   periodSeconds: 5
+    readinessProbe:
+      exec:
+        command:
+          - php-fpm-healthcheck
+      initialDelaySeconds: 1
+      periodSeconds: 5
 
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -169,25 +202,56 @@ containers:
     #   cpu: 100m
     #   memory: 128Mi
 
-    # --Key value pairs created as environtment of container pod. This key has a
-    # higher precedense than `config.env` and `config.secretEnv`. It allows gotpl
+    # @schema
+    # additionalProperties: true
+    # @schema
+    # -- Key value pairs created as environment of container pod. This key has a
+    # higher precedence than `config.env` and `config.secretEnv`. It allows gotpl
     # expressions.
     env: {}
 
+    # -- Container configuration using Configmap and / or Secret
+    # @default -- { "env": {}, "envAnnotations": {}, "secretEnv": {} }
     config:
-      # --Key value pairs created using a ConfigMap and rendered as environment
-      # variables inside container.Allows gotpl expressions, for example:
-      # `MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Configmap annotations. Useful for helm hooks / ArgoCD waves
+      envAnnotations: {}
+
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Secret annotations. Useful for helm hooks / ArgoCD waves
+      secretEnvAnnotations: {}
+
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Key value pairs created using a ConfigMap and rendered as environment
+      # variables inside container. Allows gotpl expressions, for example:
+      # `MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+      # **Values requires to be quoted** when is not a string (Numbers and booleans)
       env: {}
         # MY_AWESOME_ENV_VAR: "my awesome var"
-        # MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
+        # MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
 
-      # --Sensitive Key value pairs created using a Secret and rendered as
-      # environment variables inside container.Allows gotpl expressions, for
-      # example: `MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+      # @schema
+      # additionalProperties: true
+      # @schema
+      # -- Sensitive Key value pairs created using a Secret and rendered as
+      # environment variables inside container. Allows gotpl expressions, for
+      # example: `MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
+      # **Values requires to be quoted** when is not a string (Numbers and booleans)
       secretEnv: {}
         # MY_SECRET_ENV_VAR: "supersecret"
         # MY_SECRET_TPL_ENV_VAR: "{{ .Values.global.superSecret }}"
+
+    # -- Array of container extra objects from where to set environment
+    # variables.
+    # `kubectl explain pod.spec.containers.envFrom`
+    extraEnvFrom: []
 
     # -- Array of container ports. Each element can use fields as explained by
     # `kubectl explain pod.spec.containers[].ports`
@@ -196,6 +260,9 @@ containers:
         containerPort: 8080
         protocol: TCP
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Enable persistence using a PersistentVolumeClaims. Dictionary keys are
     # used as volume names, and values is the configuration of each volume.
     persistence: {}
@@ -222,7 +289,6 @@ containers:
       #   mountPath: /my/extra/path
       #   readOnly: true
 
-    # @ignored
     securityContext: {}
       # capabilities:
       #   drop:
@@ -233,17 +299,17 @@ containers:
 
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
-    livenessProbe: {}
-    # httpGet:
-    #   path: /
-    #   port: http
+    livenessProbe:
+      httpGet:
+        path: /ngx-health
+        port: http
 
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
-    readinessProbe: {}
-    # httpGet:
-    #   path: /
-    #   port: http
+    readinessProbe:
+      httpGet:
+        path: /ngx-health
+        port: http
 
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -252,12 +318,14 @@ containers:
     #   path: /
     #   port: http
 
-# --Array of objects, each one having key `name:` and value is a secretName.
+# -- Array of objects, each one having key `name:` and value is a secretName.
 # Allows gotpl expressions
 imagePullSecrets: []
   # - name: "{{ .Values.global.regcred }}"
+
 # @ignored
 nameOverride: ""
+
 # @ignored
 fullnameOverride: ""
 
@@ -265,12 +333,18 @@ fullnameOverride: ""
 serviceAccount:
   # Specifies whether a service account should be created
   create: true
+  # @schema
+  # additionalProperties: true
+  # @schema
   # Annotations to add to the service account
   annotations: {}
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: ""
 
+# @schema
+# additionalProperties: true
+# @schema
 # @ignored
 podAnnotations: {}
 
@@ -280,6 +354,7 @@ podSecurityContext: {}
 
 
 service:
+  # -- Service type (ClusterIP, NodePort, LoadBalancer)
   type: ClusterIP
 
   # -- Which service port will be used when multiple containers and ports can be
@@ -288,21 +363,26 @@ service:
 
   # -- Array of service ports. Each element can use fields as explained by
   # `kubectl explain service.spec.ports`
-  ports: []
-  #  - name: http
-  #    protocol: TCP
-  #    targetPort: http
-  #    port: 8080
+  ports:
+    - name: http
+      protocol: TCP
+      targetPort: http
+      port: 8080
 
 ingress:
   # -- Enable ingress or not
   enabled: false
   # -- IngressClass name
   className: ""
+
+  # @schema
+  # additionalProperties: true
+  # @schema
   # -- key value pairs for ingress annotations
   annotations: {}
     # kubernetes.io/ingress.class: nginx
     # kubernetes.io/tls-acme: "true"
+
   # Allows gotpl expressions. See example below
   # -- Array of objects, specifying `host:` and `paths:`. The last is an array
   # of key `path:` and value is the URI path
@@ -329,27 +409,39 @@ ingress:
 httpRoute:
   # -- Enable HTTPRoute or not
   enabled: false
+
+  # @schema
+  # additionalProperties: true
+  # @schema
   # -- key value pairs for HTTPRoute annotations
   annotations: {}
+
   # -- Array of objects, specifying `name:` and optionally `group:`, `kind:`,
   # `namespace:`, `sectionName:` and `port:`, which are all strings except
   # for `port:` which is an integer
   parentRefs: []
       #    - name: "{{ .Values.gateway.name }}"
       #    - sectionName: http
+
   # Allows gotpl expressions. See example below
   # -- Array of strings, specifying hostnames
   hostnames: []
       #    - "{{ .Values.global.ingress.host }}"
       #    - chart-example.local
+
   # -- Array of objects, specifying `matches:` and `filters:`. Each one is an
   # array of objects.
-  rules: []
-      #    - filters:
-      #      - type: RequestRedirect
-      #        requestRedirect:
-      #          scheme: https
-      #          statusCode: 301
+  rules:
+    - matches:
+      - path:
+          type: PathPrefix
+          value: /
+      # filters:
+      # - type: RequestRedirect
+      #   requestRedirect:
+      #     scheme: https
+      #     statusCode: 301
+
   # @schema
   # additionalProperties: true
   # @schema
@@ -379,13 +471,13 @@ extraVolumes: []
   # - name: my-extra-volume
   #   emptyDir: {}
 
-# -- Dictionary of cronjobs. Key is the cronjob name and value repeats a deployment podTemplate adding custom cronjob fields. Please see values.yaml for commented examples.
-cronjobs: {}
-# cronjob-one:
 
-
+# @schema
+# additionalProperties: true
+# @schema
 # -- Dictionary of jobs. Key is the job name and value repeats a deployment
 # podTemplate adding custom job fields.
+# @default -- migration job only
 jobs: {}
   #  ## -- Database migrations job example
   #  db-migrations:
@@ -398,17 +490,8 @@ jobs: {}
   #    backoffLimit: 1
   #    ttlSecondsAfterFinished: 500
   #    restartPolicy: Never
-  #    # @schema
-  #    # additionalProperties: true
-  #    # @schema
   #    containers:
-  #      # @schema
-  #      # additionalProperties: true
-  #      # @schema
   #      migrate:
-  #        # @schema
-  #        # additionalProperties: true
-  #        # @schema
   #        # -- Dictionary allows to define repository, tag and imagePullPolicy. If
   #        # not defined main Value is used.
   #        image: {}
@@ -417,9 +500,6 @@ jobs: {}
   #          - artisan
   #          - migrate
   #          - --force
-  #        # @schema
-  #        # additionalProperties: true
-  #        # @schema
   #        extraEnvFrom: |
   #          - configMapRef:
   #              name: |-
@@ -431,36 +511,26 @@ jobs: {}
   #            {{- .Values.containers.app.extraEnvFrom | nindent 0 }}
   #            {{- end }}
 
-# -- Dictionary of extra Deplouments. Key is the deployment name and value repeats a deployment podTemplate adding custom cronjob fields. Please see values.yaml for commented examples.
-extraDeplyments: {}
+# @schema
+# additionalProperties: true
+# @schema
+# -- Dictionary of extra deployments. Key is the deployment name and value
+# repeats a deployment podTemplate adding custom cronjob fields. Please see values.yaml for commented examples.
+# @default -- See values.yaml for examples
+extraDeployments: {}
   #  # -- Queue worker deployment
   #  queue:
-  #    # @schema
-  #    # additionalProperties: true
-  #    # @schema
   #    containers:
-  #      # @schema
-  #      # additionalProperties: true
-  #      # @schema
   #      queue:
-  #        # @schema
-  #        # additionalProperties: true
-  #        # @schema
   #        # -- Dictionary allows to define repository, tag and imagePullPolicy. If
   #        # not defined main Value is used.
   #        image: {}
-  #        # @schema
-  #        # additionalProperties: true
-  #        # @schema
-  #        # -- Command to run queue procesing
+  #        # -- Command to run queue processing
   #        command:
   #          - php
   #          - artisan
   #          - queue:work
   #          - --tries=3
-  #        # @schema
-  #        # additionalProperties: true
-  #        # @schema
   #        extraEnvFrom: |
   #          - configMapRef:
   #              name: |-
@@ -499,3 +569,12 @@ extraDeplyments: {}
   #            - pgrep -f "queue:work" || exit 1
   #          initialDelaySeconds: 5
   #          periodSeconds: 10
+
+
+# @schema
+# additionalProperties: true
+# @schema
+# -- Dictionary of cronjobs. Key is the cronjob name and value repeats a
+# deployment podTemplate adding custom cronjob fields.
+# @default -- See values.yaml for examples
+cronjobs: {}
