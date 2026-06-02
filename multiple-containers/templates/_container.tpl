@@ -25,7 +25,7 @@ envFrom:
     name: {{ include "<CHARTNAME>.containerObjectName" (dict "root" .root "container" .containerName) }}
 {{- end }}
 {{- if .container.extraEnvFrom }}
-{{- tpl (toYaml .container.extraEnvFrom) .root | nindent 0 }}
+{{- tpl .container.extraEnvFrom .root | nindent 0 }}
 {{- end }}
 {{- end }}
 {{- with .container.ports }}
