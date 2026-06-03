@@ -50,6 +50,9 @@ containers:
       # -- Overrides the image tag whose default is main image:tag or chart appVersion.
       tag: ""
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- We usually recommend not to specify default resources and to leave this as
     # a conscious choice for the user.
     resources: {}
@@ -149,6 +152,9 @@ containers:
       #   mountPath: /my/extra/path
       #   readOnly: true
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     securityContext: {}
       # capabilities:
       #   drop:
@@ -157,6 +163,9 @@ containers:
       # runAsNonRoot: true
       # runAsUser: 1000
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
     livenessProbe:
@@ -166,6 +175,9 @@ containers:
       initialDelaySeconds: 0
       periodSeconds: 10
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
     readinessProbe:
@@ -175,6 +187,9 @@ containers:
       initialDelaySeconds: 1
       periodSeconds: 5
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
     startupProbe: {}
@@ -192,6 +207,9 @@ containers:
       # -- Overrides the image tag whose default is the chart appVersion.
       tag: ""
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- We usually recommend not to specify default resources and to leave this as
     # a conscious choice for the user.
     resources: {}
@@ -289,6 +307,9 @@ containers:
       #   mountPath: /my/extra/path
       #   readOnly: true
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     securityContext: {}
       # capabilities:
       #   drop:
@@ -297,6 +318,9 @@ containers:
       # runAsNonRoot: true
       # runAsUser: 1000
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
     livenessProbe:
@@ -304,6 +328,9 @@ containers:
         path: /ngx-health
         port: http
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
     readinessProbe:
@@ -311,6 +338,9 @@ containers:
         path: /ngx-health
         port: http
 
+    # @schema
+    # additionalProperties: true
+    # @schema
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
     startupProbe: {}
@@ -436,7 +466,7 @@ httpRoute:
       - path:
           type: PathPrefix
           value: /
-      # filters:
+      filters: []
       # - type: RequestRedirect
       #   requestRedirect:
       #     scheme: https
@@ -479,97 +509,161 @@ extraVolumes: []
 # podTemplate adding custom job fields.
 # @default -- migration job only
 jobs: {}
-  #  ## -- Database migrations job example
-  #  db-migrations:
-  #    # @schema
-  #    # additionalProperties: true
-  #    # @schema
-  #    # -- Job annotations
-  #    annotations:
-  #      argocd.argoproj.io/sync-wave: "-1"
-  #    backoffLimit: 1
-  #    ttlSecondsAfterFinished: 500
-  #    restartPolicy: Never
-  #    containers:
-  #      migrate:
-  #        # -- Dictionary allows to define repository, tag and imagePullPolicy. If
-  #        # not defined main Value is used.
-  #        image: {}
-  #        args:
-  #          - php
-  #          - artisan
-  #          - migrate
-  #          - --force
-  #        extraEnvFrom: |
-  #          - configMapRef:
-  #              name: |-
-  #                {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
-  #          - secretRef:
-  #              name: |-
-  #                {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
-  #            {{- if .Values.containers.app.extraEnvFrom }}
-  #            {{- .Values.containers.app.extraEnvFrom | nindent 0 }}
-  #            {{- end }}
+  # ## -- Database migrations job example
+  # db-migrations:
+  #   # @schema
+  #   # additionalProperties: true
+  #   # @schema
+  #   # -- Job annotations
+  #   annotations: {}
+  #   backoffLimit: 1
+  #   ttlSecondsAfterFinished: 500
+  #   restartPolicy: Never
+
+  #   # @schema
+  #   # additionalProperties: true
+  #   # @schema
+  #   containers:
+  #     migrate:
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       # -- Dictionary allows to define repository, tag and imagePullPolicy. If
+  #       # not defined main Value is used.
+  #       image: {}
+
+  #       # -- Command to override the container ENTRYPOINT
+  #       command: []
+
+  #       # -- Arguments passed to the command or default ENTRYPOINT
+  #       args:
+  #         - php
+  #         - artisan
+  #         - migrate
+  #         - --force
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       resources: {}
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       env: {}
+
+  #       extraEnvFrom: |
+  #         - configMapRef:
+  #             name: |-
+  #               {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
+  #         - secretRef:
+  #             name: |-
+  #               {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
+  #           {{- if .Values.containers.app.extraEnvFrom }}
+  #           {{- .Values.containers.app.extraEnvFrom | nindent 0 }}
+  #           {{- end }}
+
+  #       extraVolumeMounts: []
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       securityContext: {}
 
 # @schema
 # additionalProperties: true
 # @schema
 # -- Dictionary of extra deployments. Key is the deployment name and value
-# repeats a deployment podTemplate adding custom cronjob fields. Please see values.yaml for commented examples.
+# repeats a deployment podTemplate adding custom deployments fields. Please see values.yaml for commented examples.
 # @default -- See values.yaml for examples
 extraDeployments: {}
-  #  # -- Queue worker deployment
-  #  queue:
-  #    containers:
-  #      queue:
-  #        # -- Dictionary allows to define repository, tag and imagePullPolicy. If
-  #        # not defined main Value is used.
-  #        image: {}
-  #        # -- Command to run queue processing
-  #        command:
-  #          - php
-  #          - artisan
-  #          - queue:work
-  #          - --tries=3
-  #        extraEnvFrom: |
-  #          - configMapRef:
-  #              name: |-
-  #                {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
-  #          - secretRef:
-  #              name: |-
-  #                {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
-  #            {{- if .Values.containers.app.extraEnvFrom }}
-  #            {{- .Values.containers.app.extraEnvFrom | nindent 0 }}
-  #            {{- end }}
-  #
-  #        # @schema
-  #        # additionalProperties: true
-  #        # @schema
-  #        # -- Define a custom
-  #        # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
-  #        livenessProbe:
-  #          exec:
-  #            command:
-  #              - /bin/sh
-  #              - -c
-  #              - pgrep -f "queue:work" || exit 1
-  #          initialDelaySeconds: 1
-  #          periodSeconds: 10
-  #
-  #        # @schema
-  #        # additionalProperties: true
-  #        # @schema
-  #        # -- Define a custom
-  #        # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
-  #        readinessProbe:
-  #          exec:
-  #            command:
-  #            - /bin/sh
-  #            - -c
-  #            - pgrep -f "queue:work" || exit 1
-  #          initialDelaySeconds: 5
-  #          periodSeconds: 10
+  # # @schema
+  # # additionalProperties: true
+  # # @schema
+  # # -- Queue worker deployment
+  # queue:
+  #   containers:
+  #     queue:
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       # -- Dictionary allows to define repository, tag and imagePullPolicy. If
+  #       # not defined main Value is used.
+  #       image: {}
+  #       # -- Command to run queue processing
+  #       command:
+  #         - php
+  #         - artisan
+  #         - queue:work
+  #         - --tries=3
 
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       resources: {}
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       env: {}
+
+  #       extraEnvFrom: |
+  #         - configMapRef:
+  #             name: |-
+  #               {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
+  #         - secretRef:
+  #             name: |-
+  #               {{ include "<CHARTNAME>.containerObjectName" (dict "root" $ "container" "app") }}
+  #           {{- if .Values.containers.app.extraEnvFrom }}
+  #           {{- .Values.containers.app.extraEnvFrom | nindent 0 }}
+  #           {{- end }}
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       persistence: {}
+
+  #       extraVolumeMounts: []
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       securityContext: {}
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       # -- Define a custom
+  #       # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+  #       livenessProbe:
+  #         exec:
+  #           command:
+  #             - /bin/sh
+  #             - -c
+  #             - pgrep -f "queue:work" || exit 1
+  #         initialDelaySeconds: 1
+  #         periodSeconds: 10
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       # -- Define a custom
+  #       # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+  #       readinessProbe:
+  #         exec:
+  #           command:
+  #           - /bin/sh
+  #           - -c
+  #           - pgrep -f "queue:work" || exit 1
+  #         initialDelaySeconds: 5
+  #         periodSeconds: 10
+
+  #       # @schema
+  #       # additionalProperties: true
+  #       # @schema
+  #       # -- Define a custom
+  #       # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+  #       startupProbe: {}
 
 # @schema
 # additionalProperties: true
