@@ -24,7 +24,7 @@ extraDeployments:
             MY_VAR2: "value2"
           secretEnv:
             MY_SECRET_VAR: "secret_value1"
-        extraEnvFrom:
+        extraEnvFrom: |
           - secretRef:
               name: extra-secret
   deployment-two:

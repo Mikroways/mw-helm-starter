@@ -20,6 +20,6 @@ jobs:
             MY_JOB_VAR2: "job_value2"
           secretEnv:
             MY_SECRET_JOB_VAR: "secret_job_value1"
-        extraEnvFrom:
+        extraEnvFrom: |
           - secretRef:
               name: extra-secret

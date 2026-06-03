@@ -21,6 +21,6 @@ cronjobs:
             MY_CRONJOB_VAR2: "cronjob_value2"
           secretEnv:
             MY_SECRET_CRONJOB_VAR: "secret_cronjob_value1"
-        extraEnvFrom:
+        extraEnvFrom: |
           - secretRef:
               name: extra-secret
