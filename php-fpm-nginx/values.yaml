@@ -393,11 +393,11 @@ service:
 
   # -- Array of service ports. Each element can use fields as explained by
   # `kubectl explain service.spec.ports`
-  ports:
-    - name: http
-      protocol: TCP
-      targetPort: http
-      port: 8080
+  ports: []
+    # - name: http
+    #   protocol: TCP
+    #   targetPort: http
+    #   port: 8080
 
 ingress:
   # -- Enable ingress or not
