@@ -31,6 +31,9 @@ serviceAccount:
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: ""
+  # Mount the service account token in the pod. Enable it only if the
+  # application calls the Kubernetes API.
+  automount: false
 
 # --Key value pairs created as environtment of container pod. This key has a
 # higher precedense than `config.env` and `config.secretEnv`. It allows gotpl
@@ -60,18 +63,24 @@ config:
 # @ignored
 podAnnotations: {}
 
-# @ignored
-podSecurityContext: {}
+# -- Pod securityContext. The defaults meet the PodSecurity `restricted` profile.
+# The image must run as a non-root numeric user: set `runAsUser` only when its
+# `USER` is a name.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
   # fsGroup: 2000
 
-# @ignored
-securityContext: {}
-  # capabilities:
-  #   drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
+# -- Container securityContext. The defaults meet the PodSecurity `restricted`
+# profile. The root filesystem is read-only: the application can write only to
+# `/tmp` (see `tmpVolume`) and to the volumes you mount.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
 
 service:
   type: ClusterIP
@@ -172,15 +181,14 @@ startupProbe: {}
 #   path: /
 #   port: http
 
-# -- We usually recommend not to specify default resources and to leave this as
-# a conscious choice for the user.
-resources: {}
-# limits:
-#   cpu: 100m
-#   memory: 128Mi
-# requests:
-#   cpu: 100m
-#   memory: 128Mi
+# -- Container resources. Adjust them to the application.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
 
 autoscaling:
   # -- Manage if HPA will be used for autoscaling
@@ -198,6 +206,24 @@ tolerations: []
 
 # @ignored
 affinity: {}
+
+tmpVolume:
+  # -- Mount an emptyDir on `/tmp`: the root filesystem is read-only
+  enabled: true
+  # -- emptyDir fields, for example `sizeLimit` or `medium`
+  emptyDir: {}
+
+# -- Array of extra volumes to be added to the pod. Each element can use fields
+# as explained by `kubectl explain pod.spec.volumes`
+extraVolumes: []
+  # - name: my-extra-volume
+  #   emptyDir: {}
+
+# -- Array of extra volume mounts to be added to the container. Each element can
+# use fields as explained by `kubectl explain pod.spec.containers[].volumeMounts`
+extraVolumeMounts: []
+  # - name: my-extra-volume
+  #   mountPath: /my/extra/path
 
 persistence:
   # -- use a PVC to persist data
