@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test that a job container does not inherit fields from a container with the same name
+templates:
+  - pvc.yaml
+  - secret.yaml
+  - configmap.yaml
+  - job.yaml
+tests:
+  - it: Should render the job container with its own env and without the Deployment probe
+    template: job.yaml
+    set:
+      containers.app.env.FROM_DEPLOYMENT: "1"
+      containers.app.livenessProbe.httpGet: {path: /, port: 8080}
+      jobs.migrate.containers.app.command: ["./migrate"]
+      jobs.migrate.containers.app.env.FROM_JOB: "1"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: FROM_JOB
+              value: "1"
+      - notExists:
+          path: spec.template.spec.containers[0].livenessProbe
+  - it: Should fail when one config.env only adds keys to the other one
+    template: configmap.yaml
+    set:
+      containers.app.config.env: {ROLE: web, ONLY_DEPLOYMENT: "1"}
+      jobs.migrate.containers.app.command: ["./migrate"]
+      jobs.migrate.containers.app.config.env: {ROLE: web}
+    asserts:
+      - failedTemplate:
+          errorPattern: 'container "app" has a different config.env in containers and in jobs.migrate'
