@@ -6,9 +6,12 @@ templates:
   - deployment.yaml
   - job.yaml
 tests:
+  # fullnameOverride: in the starter folder the chart name is <CHARTNAME>, and
+  # helm-unittest removes the start of an error message that contains it.
   - it: Should fail when a persistence volume named tmp is mounted on /tmp
     template: deployment.yaml
     set:
+      fullnameOverride: myapp
       containers.app.persistence.tmp:
         mountPath: /tmp
         accessModes: [ReadWriteOnce]
@@ -17,7 +20,7 @@ tests:
             storage: 1Gi
     asserts:
       - failedTemplate:
-          errorPattern: 'Deployment RELEASE-NAME-.*: the volume name "tmp" is reserved for tmpVolume'
+          errorPattern: '^Deployment myapp: the volume name "tmp" is reserved for tmpVolume'
   - it: Should fail when a persistence volume named tmp is mounted elsewhere
     template: deployment.yaml
     set:
@@ -39,13 +42,14 @@ tests:
   - it: Should name the job when its extraVolume is named tmp
     template: job.yaml
     set:
+      fullnameOverride: myapp
       jobs.migrate.containers.migrate.command: ["./migrate"]
       jobs.migrate.extraVolumes:
         - name: tmp
           emptyDir: {}
     asserts:
       - failedTemplate:
-          errorPattern: 'Job migrate-RELEASE-NAME-.*: the volume name "tmp" is reserved for tmpVolume'
+          errorPattern: '^Job migrate-myapp: the volume name "tmp" is reserved for tmpVolume'
   - it: Should not add the /tmp mount to a container that mounts persistence on /tmp
     template: deployment.yaml
     set:
