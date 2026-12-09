@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test Service and test pod
+templates:
+  - service.yaml
+  - tests/test-connection.yaml
+tests:
+  - it: Should render the Service with the default ports
+    template: service.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+  - it: Should not render the Service when service.ports is empty
+    template: service.yaml
+    set:
+      service.ports: []
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: Should not render the test pod when service.ports is empty
+    template: tests/test-connection.yaml
+    set:
+      service.ports: []
+    asserts:
+      - hasDocuments:
+          count: 0
