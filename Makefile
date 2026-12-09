@@ -19,7 +19,11 @@ else
 endif
 
 unit-test: .create-charts
-	@echo "--- Running unit tests ---"
+	@echo "--- Running unit tests on the starter folders ---"
+	helm unittest single-container
+	helm unittest multiple-containers
+	helm unittest php-fpm-nginx
+	@echo "--- Running unit tests on the charts from helm create ---"
 	helm unittest test/single
 	helm unittest test/multiple
 	helm unittest test/fpm-nginx
