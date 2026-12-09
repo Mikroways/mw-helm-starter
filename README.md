@@ -257,6 +257,35 @@ container: `containers`, `initContainers`, `jobs`, `cronjobs` and
   key, `containerResources` when they do not set `resources`, and the `/tmp`
   mount.
 
+The key-by-key override applies only to the first-level keys. A nested key
+replaces the default value as a whole. For example, this container loses
+`drop: [ALL]`, and the pod no longer meets the `restricted` profile:
+
+```yaml
+containers:
+  app:
+    securityContext:
+      capabilities:
+        add: [NET_BIND_SERVICE]
+```
+
+Write the complete value of the nested key:
+
+```yaml
+containers:
+  app:
+    securityContext:
+      capabilities:
+        drop: [ALL]
+        add: [NET_BIND_SERVICE]
+```
+
+The same applies to `seccompProfile` in the `podSecurityContext` of a job,
+cronjob or extraDeployment. This limit does not apply when you change
+`containerSecurityContext`, `podSecurityContext` or, in `single-container`,
+`securityContext` in your values file: Helm merges nested keys with the
+defaults.
+
 The `/tmp` volume:
 
 * The chart does not add its `/tmp` mount to a container that already mounts a

@@ -147,8 +147,9 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- Overrides `containerSecurityContext` key by key, for example
-    # `readOnlyRootFilesystem: false`
+    # -- Overrides the first-level keys of `containerSecurityContext`, for
+    # example `readOnlyRootFilesystem: false`. A nested key, like
+    # `capabilities`, replaces the default as a whole.
     securityContext: {}
 
     # @schema
@@ -300,8 +301,9 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- Overrides `containerSecurityContext` key by key, for example
-    # `readOnlyRootFilesystem: false`
+    # -- Overrides the first-level keys of `containerSecurityContext`, for
+    # example `readOnlyRootFilesystem: false`. A nested key, like
+    # `capabilities`, replaces the default as a whole.
     securityContext: {}
 
     # @schema
@@ -383,7 +385,8 @@ podSecurityContext:
 # additionalProperties: true
 # @schema
 # -- Default securityContext of every container, initContainers included. The
-# `securityContext` of a container overrides it key by key. The defaults meet
+# `securityContext` of a container overrides its first-level keys: a nested key,
+# like `capabilities`, replaces the default as a whole. The defaults meet
 # the PodSecurity `restricted` profile. The root filesystem is read-only: the
 # containers can write only to `/tmp` (see `tmpVolume`) and to their volumes.
 containerSecurityContext:
