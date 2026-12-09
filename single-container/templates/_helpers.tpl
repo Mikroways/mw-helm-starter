@@ -91,3 +91,13 @@ not expose and traffic never arrives.
 {{- end -}}
 {{- $port -}}
 {{- end -}}
+
+{{/*
+"true" when one of the mount paths is /tmp, with or without a trailing slash.
+Argument: list of mount paths.
+*/}}
+{{- define "<CHARTNAME>.mountsTmp" -}}
+{{- range . }}
+{{- if eq (clean (toString .)) "/tmp" }}true{{ end }}
+{{- end }}
+{{- end -}}

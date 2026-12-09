@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test the /tmp volume when the values already use /tmp or the tmp name
+templates:
+  - configmap.yaml
+  - secret.yaml
+  - deployment.yaml
+tests:
+  - it: Should not add the /tmp mount when persistence is mounted on /tmp
+    template: deployment.yaml
+    set:
+      persistence.enabled: true
+      persistence.mountPath: /tmp
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: data
+              mountPath: /tmp
+  - it: Should not add the /tmp mount when an extraVolumeMount is mounted on /tmp/
+    template: deployment.yaml
+    set:
+      extraVolumes:
+        - name: scratch
+          emptyDir: {}
+      extraVolumeMounts:
+        - name: scratch
+          mountPath: /tmp/
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: scratch
+              mountPath: /tmp/
+  - it: Should fail when persistence uses the tmp volume name
+    template: deployment.yaml
+    set:
+      persistence.enabled: true
+      persistence.mountName: tmp
+      persistence.mountPath: /data
+    asserts:
+      - failedTemplate:
+          errorPattern: 'the volume name "tmp" is reserved for tmpVolume'
+  - it: Should fail when an extraVolume uses the tmp volume name
+    template: deployment.yaml
+    set:
+      extraVolumes:
+        - name: tmp
+          emptyDir: {}
+    asserts:
+      - failedTemplate:
+          errorPattern: 'the volume name "tmp" is reserved for tmpVolume'
+  - it: Should accept an extraVolume named tmp when tmpVolume is disabled
+    template: deployment.yaml
+    set:
+      tmpVolume.enabled: false
+      extraVolumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+      extraVolumeMounts:
+        - name: tmp
+          mountPath: /tmp
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes
+          value:
+            - name: tmp
+              emptyDir:
+                medium: Memory

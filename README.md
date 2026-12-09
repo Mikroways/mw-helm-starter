@@ -257,6 +257,15 @@ container: `containers`, `initContainers`, `jobs`, `cronjobs` and
   key, `containerResources` when they do not set `resources`, and the `/tmp`
   mount.
 
+The `/tmp` volume:
+
+* The chart does not add its `/tmp` mount to a container that already mounts a
+  volume on `/tmp` with `persistence`, `extraVolumeMounts` or, for
+  `initContainers`, `volumeMounts`.
+* The volume name `tmp` is reserved. The chart fails when `persistence` or
+  `extraVolumes` use it in a pod that gets the `/tmp` mount. Rename the volume,
+  or set `tmpVolume.enabled` to `false`.
+
 The starters do not set `runAsUser`: the image sets the user. Set `runAsUser`
 only when the `USER` of the image is a name instead of a number. The kubelet
 can only check that a numeric user is not root.

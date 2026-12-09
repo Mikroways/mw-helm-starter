@@ -57,13 +57,14 @@ resources:
 {{- if .container.persistence }}
 {{- $_ := set .volumesHolder .containerName .container.persistence -}}
 {{- end }}
-{{- if or .container.persistence .root.Values.tmpVolume.enabled .container.extraVolumeMounts }}
+{{- $mountTmp := include "<CHARTNAME>.mountTmp" (dict "root" .root "container" .container) }}
+{{- if or .container.persistence $mountTmp .container.extraVolumeMounts }}
 volumeMounts:
 {{- range $volName, $volSpec := .container.persistence }}
   - name: {{ $volName }}
     mountPath: {{ required (printf "%s container %s: persistence.%s.mountPath must be set" $.objectDescription $.containerName $volName) $volSpec.mountPath }}
 {{- end }}
-{{- if .root.Values.tmpVolume.enabled }}
+{{- if $mountTmp }}
   - name: tmp
     mountPath: /tmp
 {{- end }}

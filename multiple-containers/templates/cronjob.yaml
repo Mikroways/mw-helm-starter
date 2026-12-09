@@ -68,7 +68,8 @@ spec:
           tolerations:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- if or $volumesHolder $.Values.tmpVolume.enabled $cronjobValues.extraVolumes }}
+          {{- $podMountsTmp := include "<CHARTNAME>.podMountsTmp" (dict "root" $ "containers" $cronjobValues.containers "initContainers" $cronjobValues.initContainers) }}
+          {{- if or $volumesHolder $podMountsTmp $cronjobValues.extraVolumes }}
           volumes:
             {{- range $containers, $persistence := $volumesHolder }}
             {{- range $volName, $volSpec := $persistence }}
@@ -77,8 +78,8 @@ spec:
                 claimName: {{ include "<CHARTNAME>.pvcName" (dict "root" $ "volumeName" $volName "volumeSpec" $volSpec) }}
             {{- end }}
             {{- end }}
-            {{- if $.Values.tmpVolume.enabled }}
-            {{- include "<CHARTNAME>.tmpVolume" $ | nindent 12 }}
+            {{- if $podMountsTmp }}
+            {{- include "<CHARTNAME>.tmpVolume" (dict "root" $ "volumesHolder" $volumesHolder "extraVolumes" $cronjobValues.extraVolumes "objectDescription" "CronJob" "objectName" (include "<CHARTNAME>.cronjobName" (dict "root" $ "cronjob" $cronjobName))) | nindent 12 }}
             {{- end }}
             {{- range $cronjobValues.extraVolumes }}
             - {{ toYaml . | nindent 14 }}

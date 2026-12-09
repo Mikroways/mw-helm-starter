@@ -55,7 +55,8 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or $volumesHolder $.Values.tmpVolume.enabled $deploymentValues.extraVolumes }}
+      {{- $podMountsTmp := include "<CHARTNAME>.podMountsTmp" (dict "root" $ "containers" $deploymentValues.containers "initContainers" $deploymentValues.initContainers) }}
+      {{- if or $volumesHolder $podMountsTmp $deploymentValues.extraVolumes }}
       volumes:
         {{- range $containers, $persistence := $volumesHolder }}
         {{- range $volName, $volSpec := $persistence }}
@@ -64,8 +65,8 @@ spec:
             claimName: {{ include "<CHARTNAME>.pvcName" (dict "root" $ "volumeName" $volName "volumeSpec" $volSpec) }}
         {{- end }}
         {{- end }}
-        {{- if $.Values.tmpVolume.enabled }}
-        {{- include "<CHARTNAME>.tmpVolume" $ | nindent 8 }}
+        {{- if $podMountsTmp }}
+        {{- include "<CHARTNAME>.tmpVolume" (dict "root" $ "volumesHolder" $volumesHolder "extraVolumes" $deploymentValues.extraVolumes "objectDescription" "Deployment" "objectName" (include "<CHARTNAME>.deploymentName" (dict "root" $ "deployment" $deploymentName))) | nindent 8 }}
         {{- end }}
         {{- range $deploymentValues.extraVolumes }}
         - {{ toYaml . | nindent 10 }}
