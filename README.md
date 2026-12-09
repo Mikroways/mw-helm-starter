@@ -59,6 +59,8 @@ managing container environment variables and persistence:
   separation from `config.env` allows an independent management of secrets using
   tools like helm secret.
 * `persistence`: add support for creating and mounting volumes.
+* `extraVolumes` and `extraVolumeMounts`: add other volumes, for example an
+  `emptyDir` for a path that the application must write outside `/tmp`.
 
 
 ### Multiple containers
@@ -226,6 +228,51 @@ both images are the project's own:
   enable `pm.status_path`.
 
 The probes in `values.yaml` are examples: rewrite them for each chart.
+
+## Security defaults
+
+The charts that the three starters create meet the
+[PodSecurity `restricted` profile](https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted)
+with their default values:
+
+| Setting | Default | Values in `single-container` | Values in `multiple-containers` and `php-fpm-nginx` |
+|---|---|---|---|
+| Pod `securityContext` | `runAsNonRoot: true`, `seccompProfile.type: RuntimeDefault` | `podSecurityContext` | `podSecurityContext` |
+| Container `securityContext` | `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [ALL]` | `securityContext` | `containerSecurityContext` |
+| Resources | requests and limits for CPU and memory | `resources` | `containerResources`, and `containers.nginx.resources` for the sidecar |
+| Writable `/tmp` | an `emptyDir` mounted on `/tmp` | `tmpVolume` | `tmpVolume` |
+| Service account token | not mounted | `serviceAccount.automount` | `serviceAccount.automount` |
+
+In `multiple-containers` and `php-fpm-nginx`, the defaults apply to every
+container: `containers`, `initContainers`, `jobs`, `cronjobs` and
+`extraDeployments`.
+
+* The `securityContext` of a container overrides `containerSecurityContext` key
+  by key. For example, `readOnlyRootFilesystem: false` keeps the other defaults.
+* The `podSecurityContext` of a job, cronjob or extraDeployment overrides
+  `podSecurityContext` key by key. For example, `fsGroup: 2000` keeps
+  `runAsNonRoot` and `seccompProfile`.
+* The `resources` of a container replace `containerResources` as a whole.
+* `initContainers` are copied as is. They get `containerSecurityContext` key by
+  key, `containerResources` when they do not set `resources`, and the `/tmp`
+  mount.
+
+The starters do not set `runAsUser`: the image sets the user. Set `runAsUser`
+only when the `USER` of the image is a name instead of a number. The kubelet
+can only check that a numeric user is not root.
+
+> [!WARNING]
+> With these defaults, a container does not start when its image runs as root.
+> A container that writes outside `/tmp` fails, because the root filesystem is
+> read-only. Fix the image: set a numeric non-root `USER`, and write only to
+> `/tmp` or to a mounted volume. If you cannot fix the image, change the values
+> of that container and write down why.
+
+The resource values are a starting point: adjust them to each application.
+
+The helm test pod (`templates/tests/test-connection.yaml`) also meets the
+`restricted` profile. It runs `busybox` as user `65534`, because the `busybox`
+image runs as root.
 
 ## Helm docs
 
