@@ -1,6 +1,6 @@
 {{- if .Values.httpRoute.enabled }}
 {{- $fullName := include "<CHARTNAME>.fullname" . -}}
-{{- $svcPort := .Values.service.servicePort -}}
+{{- $svcPort := include "<CHARTNAME>.servicePort" . -}}
 {{- if .Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1/HTTPRoute" }}
 apiVersion: gateway.networking.k8s.io/v1
 {{- else if .Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1beta1/HTTPRoute" }}

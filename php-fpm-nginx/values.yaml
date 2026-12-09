@@ -19,22 +19,16 @@ image:
 # -- Array of initContainers. Each element can use fields as explained by
 # `kubectl explain pod.spec.initContainers[]`
 initContainers: []
-  # -- Key will be used as name of initContainers and other resources like
-  # configmaps, secrets or persistentVolumes. In this case **init-myservice** is used
-  # -
-  #   name: init-myservice
-  #   image:
-  #     # -- Image to use for deploying
-  #     repository: busybox
-  #     # -- Image pullPolicy
-  #     pullPolicy: IfNotPresent
-  #     # -- Overrides the image tag whose default is the chart appVersion.
-  #     tag: "1.28"
-  #   # -- Key value pairs created as environment of container pod. This key has a
-  #   # higher precedence than `config.env` and `config.secretEnv`. It allows gotpl
-  #   # expressions.
-  #   env: {}
-  #   command: ['sh', '-c', 'echo The app is running! && sleep 3600']
+  # The chart copies each element as is: use the Kubernetes format, with `image`
+  # as a string and `env` as a list. It does not create ConfigMaps, Secrets or
+  # volumes for them.
+  # - name: init-myservice
+  #   image: busybox:1.37
+  #   imagePullPolicy: IfNotPresent
+  #   env:
+  #     - name: SERVICE
+  #       value: myservice
+  #   command: ['sh', '-c', 'echo Initializing $SERVICE']
 
 containers:
   # -- FPM container configuration. Key will be used as name of containers and
@@ -212,8 +206,9 @@ containers:
       repository: nginxinc/nginx-unprivileged
       # -- Image pullPolicy
       pullPolicy: IfNotPresent
-      # -- Overrides the image tag whose default is the chart appVersion.
-      tag: ""
+      # -- Overrides the image tag whose default is the main image tag or chart
+      # appVersion. Set it for third party images: their tag is not the appVersion.
+      tag: "1.30.6-alpine"
 
     # @schema
     # additionalProperties: true

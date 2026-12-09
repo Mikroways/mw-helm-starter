@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test HorizontalPodAutoscaler
+templates:
+  - hpa.yaml
+tests:
+  - it: Should not render the HPA by default
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: Should use autoscaling/v2, the only HPA API since Kubernetes 1.25
+    set:
+      autoscaling.enabled: true
+      autoscaling.targetCPUUtilizationPercentage: 70
+      autoscaling.targetMemoryUtilizationPercentage: 80
+    asserts:
+      - isAPIVersion:
+          of: autoscaling/v2
+      - contains:
+          path: spec.metrics
+          content:
+            type: Resource
+            resource:
+              name: cpu
+              target:
+                type: Utilization
+                averageUtilization: 70
+      - contains:
+          path: spec.metrics
+          content:
+            type: Resource
+            resource:
+              name: memory
+              target:
+                type: Utilization
+                averageUtilization: 80

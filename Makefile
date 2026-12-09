@@ -20,6 +20,7 @@ endif
 
 unit-test: .create-charts
 	@echo "--- Running unit tests ---"
+	helm unittest test/single
 	helm unittest test/multiple
 	helm unittest test/fpm-nginx
 .clean:

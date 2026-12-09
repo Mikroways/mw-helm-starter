@@ -71,3 +71,23 @@ Get the name of the persistent volume claim
       {{- printf "%s" (include "<CHARTNAME>.fullname" .) -}}
   {{- end -}}
 {{- end -}}
+
+{{/*
+Port of the Service used by the Ingress, the HTTPRoute and the test pod.
+It must be one of service.ports: otherwise they target a port the Service does
+not expose and traffic never arrives.
+*/}}
+{{- define "<CHARTNAME>.servicePort" -}}
+{{- $port := .Values.service.servicePort -}}
+{{- $ports := list -}}
+{{- range .Values.service.ports }}
+{{- $ports = append $ports (toString .port) -}}
+{{- end }}
+{{- if not $ports -}}
+{{- fail "service.ports is empty: the Ingress, the HTTPRoute and the test pod need a Service" -}}
+{{- end -}}
+{{- if not (has (toString $port) $ports) -}}
+{{- fail (printf "service.servicePort (%v) must be one of the ports in service.ports (%s)" $port (join ", " $ports)) -}}
+{{- end -}}
+{{- $port -}}
+{{- end -}}

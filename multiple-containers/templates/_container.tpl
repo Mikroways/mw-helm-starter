@@ -61,7 +61,7 @@ resources:
 volumeMounts:
 {{- range $volName, $volSpec := .container.persistence }}
   - name: {{ $volName }}
-    mountPath: {{ required (printf "%s containers[%d].persistence.%s.mountPath must be set" .objectDescription .containerName $volName) $volSpec.mountPath }}
+    mountPath: {{ required (printf "%s container %s: persistence.%s.mountPath must be set" $.objectDescription $.containerName $volName) $volSpec.mountPath }}
 {{- end }}
 {{- range $extraMount := .container.extraVolumeMounts }}
   - {{- toYaml $extraMount | nindent 4 }}

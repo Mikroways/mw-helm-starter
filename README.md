@@ -68,6 +68,12 @@ managing container environment variables and persistence:
 * `cronjobs`: same as jobs.
 * `extraDeployments`: same as jobs.
 
+ConfigMaps and Secrets for `config.env` and `config.secretEnv` are named after
+the container, so containers with the same name in `containers`, `jobs`,
+`cronjobs` and `extraDeployments` share them. The chart fails if two of them
+define a different `config.env` or `config.secretEnv`: give them different
+names.
+
 For example:
 
 ```yaml

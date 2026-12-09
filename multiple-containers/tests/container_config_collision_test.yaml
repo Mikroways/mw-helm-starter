@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test containers with the same name in different objects
+templates:
+  - configmap.yaml
+tests:
+  - it: Should fail when a job container has a different config.env than a container with the same name
+    values:
+      - values/container_config_collision.yaml
+    asserts:
+      - failedTemplate:
+          errorPattern: 'container "app" has a different config.env in containers and in jobs.migrate'
+  - it: Should fail when a cronjob container has a different config.secretEnv than a container with the same name
+    set:
+      containers.app.config.secretEnv.TOKEN: a
+      cronjobs.cleanup.schedule: "0 * * * *"
+      cronjobs.cleanup.containers.app.config.secretEnv.TOKEN: b
+    asserts:
+      - failedTemplate:
+          errorPattern: 'container "app" has a different config.secretEnv in containers and in cronjobs.cleanup'
+  - it: Should render one ConfigMap when the containers share the same config.env
+    set:
+      containers.app.config.env.ROLE: web
+      jobs.migrate.containers.app.config.env.ROLE: web
+    asserts:
+      - hasDocuments:
+          count: 1
+  - it: Should not fail when only one of the containers defines config.env
+    set:
+      containers.app.config.env.ROLE: web
+      jobs.migrate.containers.app.command: ["./migrate"]
+    asserts:
+      - hasDocuments:
+          count: 1

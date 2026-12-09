@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test default values and error messages
+templates:
+  - configmap.yaml
+  - secret.yaml
+  - deployment.yaml
+  - cronjob.yaml
+tests:
+  - it: Should pin the tag of the nginx sidecar instead of using the chart appVersion
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers
+          content:
+            name: nginx
+          any: true
+      - matchRegex:
+          path: spec.template.spec.containers[1].image
+          pattern: ^nginxinc/nginx-unprivileged:1\.30\.6-alpine$
+  - it: Should name the container and the volume when mountPath is missing
+    template: deployment.yaml
+    set:
+      containers.app.persistence.data.accessModes: [ReadWriteOnce]
+    asserts:
+      - failedTemplate:
+          errorPattern: "Deployment container app: persistence.data.mountPath must be set"
+  - it: Should name the cronjob when schedule is missing
+    template: cronjob.yaml
+    set:
+      cronjobs.cleanup.containers.app.command: ["./cleanup"]
+    asserts:
+      - failedTemplate:
+          errorPattern: "cronjob cleanup requires schedule to be defined"

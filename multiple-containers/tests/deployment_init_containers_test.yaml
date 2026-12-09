@@ -21,5 +21,9 @@ tests:
           path: spec.template.spec.initContainers
           content:
             name: init-myservice
-            image: busybox
-            command: ['sh', '-c', 'echo Initializing... && sleep 5']
+            image: busybox:1.37
+            imagePullPolicy: IfNotPresent
+            env:
+              - name: SERVICE
+                value: myservice
+            command: ['sh', '-c', 'echo Initializing $SERVICE']

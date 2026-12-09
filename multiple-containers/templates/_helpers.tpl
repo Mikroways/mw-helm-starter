@@ -117,3 +117,59 @@ app.kubernetes.io/name: {{ include "<CHARTNAME>.name" .root }}
 app.kubernetes.io/instance: {{ .root.Release.Name }}
 app.kubernetes.io/component: {{ include "<CHARTNAME>.deploymentName" . }}
 {{- end }}
+{{/*
+Port of the Service used by the Ingress, the HTTPRoute and the test pod.
+It must be one of service.ports: otherwise they target a port the Service does
+not expose and traffic never arrives.
+*/}}
+{{- define "<CHARTNAME>.servicePort" -}}
+{{- $port := .Values.service.servicePort -}}
+{{- $ports := list -}}
+{{- range .Values.service.ports }}
+{{- $ports = append $ports (toString .port) -}}
+{{- end }}
+{{- if not $ports -}}
+{{- fail "service.ports is empty: the Ingress, the HTTPRoute and the test pod need a Service" -}}
+{{- end -}}
+{{- if not (has (toString $port) $ports) -}}
+{{- fail (printf "service.servicePort (%v) must be one of the ports in service.ports (%s)" $port (join ", " $ports)) -}}
+{{- end -}}
+{{- $port -}}
+{{- end -}}
+
+{{/*
+ConfigMaps and Secrets are named after the container only, so containers with
+the same name in .Values.containers, jobs, cronjobs and extraDeployments share
+them. Fail when two of them define different config.env or config.secretEnv:
+otherwise one container silently gets the other one's variables.
+*/}}
+{{- define "<CHARTNAME>.validateContainerConfigs" -}}
+{{- $sources := list (dict "owner" "containers" "containers" .Values.containers) -}}
+{{- range $name, $values := .Values.jobs }}
+{{- $sources = append $sources (dict "owner" (printf "jobs.%s" $name) "containers" $values.containers) -}}
+{{- end }}
+{{- range $name, $values := .Values.cronjobs }}
+{{- $sources = append $sources (dict "owner" (printf "cronjobs.%s" $name) "containers" $values.containers) -}}
+{{- end }}
+{{- range $name, $values := .Values.extraDeployments }}
+{{- $sources = append $sources (dict "owner" (printf "extraDeployments.%s" $name) "containers" $values.containers) -}}
+{{- end }}
+{{- range $key := list "env" "secretEnv" }}
+{{- $seen := dict -}}
+{{- range $source := $sources }}
+{{- range $container, $spec := $source.containers }}
+{{- $value := dig "config" $key dict (default dict $spec) -}}
+{{- if $value }}
+{{- if hasKey $seen $container }}
+{{- $previous := get $seen $container -}}
+{{- if ne (toYaml $previous.value) (toYaml $value) }}
+{{- fail (printf "container %q has a different config.%s in %s and in %s. They would share one object named after the container: rename one of them" $container $key $previous.owner $source.owner) -}}
+{{- end }}
+{{- else }}
+{{- $_ := set $seen $container (dict "owner" $source.owner "value" $value) -}}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end -}}

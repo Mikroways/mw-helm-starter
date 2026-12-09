@@ -1,0 +1,13 @@
+containers:
+  app:
+    config:
+      env:
+        ROLE: web
+jobs:
+  migrate:
+    containers:
+      app:
+        command: ["./migrate"]
+        config:
+          env:
+            ROLE: migrate
