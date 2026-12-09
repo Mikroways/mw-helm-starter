@@ -25,18 +25,30 @@ tests:
             capabilities:
               drop:
                 - ALL
-  - it: Should set resource requests and limits
+  - it: Should not set resources by default
     template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value: {}
+  - it: Should pass the resources of the values to the container
+    template: deployment.yaml
+    set:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          memory: 512Mi
     asserts:
       - equal:
           path: spec.template.spec.containers[0].resources
           value:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 250m
+              memory: 512Mi
             limits:
-              cpu: 500m
-              memory: 256Mi
+              memory: 512Mi
   - it: Should not mount the service account token
     template: deployment.yaml
     asserts:

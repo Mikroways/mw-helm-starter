@@ -239,7 +239,6 @@ with their default values:
 |---|---|---|---|
 | Pod `securityContext` | `runAsNonRoot: true`, `seccompProfile.type: RuntimeDefault` | `podSecurityContext` | `podSecurityContext` |
 | Container `securityContext` | `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [ALL]` | `securityContext` | `containerSecurityContext` |
-| Resources | requests and limits for CPU and memory | `resources` | `containerResources`, and `containers.nginx.resources` for the sidecar |
 | Writable `/tmp` | an `emptyDir` mounted on `/tmp` | `tmpVolume` | `tmpVolume` |
 | Service account token | not mounted | `serviceAccount.automount` | `serviceAccount.automount` |
 
@@ -252,10 +251,8 @@ container: `containers`, `initContainers`, `jobs`, `cronjobs` and
 * The `podSecurityContext` of a job, cronjob or extraDeployment overrides
   `podSecurityContext` key by key. For example, `fsGroup: 2000` keeps
   `runAsNonRoot` and `seccompProfile`.
-* The `resources` of a container replace `containerResources` as a whole.
 * `initContainers` are copied as is. They get `containerSecurityContext` key by
-  key, `containerResources` when they do not set `resources`, and the `/tmp`
-  mount.
+  key and the `/tmp` mount.
 
 The key-by-key override applies only to the first-level keys. A nested key
 replaces the default value as a whole. For example, this container loses
@@ -306,7 +303,38 @@ can only check that a numeric user is not root.
 > `/tmp` or to a mounted volume. If you cannot fix the image, change the values
 > of that container and write down why.
 
-The resource values are a starting point: adjust them to each application.
+The starters do not set resources: `resources` is empty in every container,
+the `nginx` sidecar included. A memory limit that does not match the
+application ends in `OOMKilled`, and copied values pass an audit that only
+checks that the values exist. Set `resources` in each container,
+initContainer, job, cronjob and extraDeployment:
+
+* A container uses only its own `resources`. It does not get the values of
+  another container.
+* To give default values to the pods of a namespace, use a `LimitRange`, not
+  the chart.
+* `autoscaling` needs `requests` in every container of the pod, from the values
+  or from a `LimitRange`. Without them, the HorizontalPodAutoscaler does not
+  scale.
+* To give the same values to many containers, use a YAML anchor in the values
+  file:
+
+```yaml
+cronjobs:
+  cleanup:
+    containers:
+      cleanup:
+        resources: &smallResources
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 64Mi
+  report:
+    containers:
+      report:
+        resources: *smallResources
+```
 
 The default images are examples with a pinned tag, so the chart starts with the
 default values. Replace them with the application image:

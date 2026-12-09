@@ -190,8 +190,7 @@ Arguments: base, override.
 
 {{/*
 initContainers are copied as is, with the defaults of the other containers:
-containerSecurityContext key by key, containerResources when they set no
-resources, and the /tmp mount.
+containerSecurityContext key by key and the /tmp mount.
 Arguments: root, initContainers.
 */}}
 {{- define "<CHARTNAME>.initContainers" -}}
@@ -200,9 +199,6 @@ Arguments: root, initContainers.
 {{- $initContainer := deepCopy . -}}
 {{- $securityContext := include "<CHARTNAME>.overrideKeys" (dict "base" $.root.Values.containerSecurityContext "override" $initContainer.securityContext) | fromYaml -}}
 {{- $_ := set $initContainer "securityContext" $securityContext -}}
-{{- if not $initContainer.resources }}
-{{- $_ := set $initContainer "resources" (deepCopy (default dict $.root.Values.containerResources)) -}}
-{{- end }}
 {{- if include "<CHARTNAME>.mountTmp" (dict "root" $.root "container" $initContainer) }}
 {{- $_ := set $initContainer "volumeMounts" (append (default list $initContainer.volumeMounts) (dict "name" "tmp" "mountPath" "/tmp")) -}}
 {{- end }}

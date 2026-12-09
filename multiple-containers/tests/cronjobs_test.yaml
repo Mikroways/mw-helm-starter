@@ -43,13 +43,7 @@ tests:
             name: container1
             image: busybox:10.100.1000
             imagePullPolicy: IfNotPresent
-            resources:
-              requests:
-                cpu: 100m
-                memory: 128Mi
-              limits:
-                cpu: 500m
-                memory: 256Mi
+            resources: {}
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -78,13 +72,7 @@ tests:
                   name: extra-secret
             image: alpine:latest
             imagePullPolicy: Always
-            resources:
-              requests:
-                cpu: 100m
-                memory: 128Mi
-              limits:
-                cpu: 500m
-                memory: 256Mi
+            resources: {}
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true

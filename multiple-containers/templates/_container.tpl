@@ -53,7 +53,7 @@ startupProbe:
 {{- toYaml . | nindent 2 }}
 {{- end }}
 resources:
-{{- toYaml (default (default dict .root.Values.containerResources) .container.resources) | nindent 2 }}
+{{- toYaml (default dict .container.resources) | nindent 2 }}
 {{- if .container.persistence }}
 {{- $_ := set .volumesHolder .containerName .container.persistence -}}
 {{- end }}

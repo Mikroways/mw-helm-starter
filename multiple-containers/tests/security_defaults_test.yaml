@@ -122,7 +122,7 @@ tests:
                 - ALL
 
   # initContainers
-  - it: Should apply the security, resources and /tmp defaults to initContainers
+  - it: Should apply the security and /tmp defaults to initContainers, and no resources
     template: deployment.yaml
     set:
       initContainers:
@@ -142,13 +142,6 @@ tests:
               capabilities:
                 drop:
                   - ALL
-            resources:
-              requests:
-                cpu: 100m
-                memory: 128Mi
-              limits:
-                cpu: 500m
-                memory: 256Mi
             volumeMounts:
               - name: tmp
                 mountPath: /tmp
@@ -201,11 +194,11 @@ tests:
       - equal:
           path: spec.template.spec.initContainers[0].securityContext.readOnlyRootFilesystem
           value: true
-      - exists:
-          path: spec.template.spec.initContainers[0].resources.limits
+      - notExists:
+          path: spec.template.spec.initContainers[0].resources
 
-  # Resources
-  - it: Should give containerResources to a container without resources
+  # Resources: no default values, and each container uses only its own
+  - it: Should not set resources in the app and nginx containers by default
     template: deployment.yaml
     asserts:
       - equal:
@@ -213,48 +206,14 @@ tests:
           value: app
       - equal:
           path: spec.template.spec.containers[0].resources
-          value:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 256Mi
-  - it: Should give the nginx sidecar its own resources
-    template: deployment.yaml
-    asserts:
+          value: {}
       - equal:
           path: spec.template.spec.containers[1].name
           value: nginx
       - equal:
           path: spec.template.spec.containers[1].resources
-          value:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 200m
-              memory: 128Mi
-  - it: Should give containerResources to the containers of jobs, cronjobs and extraDeployments
-    set:
-      jobs.migrate.containers.migrate.command: ["./migrate"]
-      cronjobs.cleanup.schedule: "0 * * * *"
-      cronjobs.cleanup.containers.cleanup.command: ["./cleanup"]
-      extraDeployments.worker.containers.worker.command: ["./worker"]
-    asserts:
-      - equal:
-          path: spec.template.spec.containers[0].resources.limits.memory
-          value: 256Mi
-        template: job.yaml
-      - equal:
-          path: spec.jobTemplate.spec.template.spec.containers[0].resources.limits.memory
-          value: 256Mi
-        template: cronjob.yaml
-      - equal:
-          path: spec.template.spec.containers[0].resources.limits.memory
-          value: 256Mi
-        template: extra_deployment.yaml
-  - it: Should replace containerResources as a whole when a container sets resources
+          value: {}
+  - it: Should give the resources of a container only to that container
     template: deployment.yaml
     set:
       containers.app.resources.limits.memory: 1Gi
@@ -264,6 +223,35 @@ tests:
           value:
             limits:
               memory: 1Gi
+      - equal:
+          path: spec.template.spec.containers[1].resources
+          value: {}
+  - it: Should pass the resources of the containers of jobs, cronjobs and extraDeployments
+    set:
+      containers.app.resources.limits.memory: 1Gi
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+      jobs.migrate.containers.migrate.resources.limits.memory: 64Mi
+      cronjobs.cleanup.schedule: "0 * * * *"
+      cronjobs.cleanup.containers.cleanup.command: ["./cleanup"]
+      cronjobs.cleanup.containers.cleanup.resources.limits.memory: 32Mi
+      extraDeployments.worker.containers.worker.command: ["./worker"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            limits:
+              memory: 64Mi
+        template: job.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].resources
+          value:
+            limits:
+              memory: 32Mi
+        template: cronjob.yaml
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value: {}
+        template: extra_deployment.yaml
 
   # /tmp
   - it: Should mount an emptyDir on /tmp in every container of the Deployment

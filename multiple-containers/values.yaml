@@ -53,8 +53,8 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- Container resources. Empty uses `containerResources`. When set, they
-    # replace `containerResources` as a whole.
+    # -- Container resources. Empty on purpose: set the requests and limits of
+    # the application. A LimitRange in the namespace can set default values.
     resources: {}
 
     # @schema
@@ -204,14 +204,10 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- Container resources of the nginx sidecar. Adjust them to the application.
-    resources:
-      requests:
-        cpu: 50m
-        memory: 64Mi
-      limits:
-        cpu: 200m
-        memory: 128Mi
+    # -- Container resources of the nginx sidecar. Empty on purpose: its CPU
+    # and memory depend on the traffic of the application. A LimitRange in the
+    # namespace can set default values.
+    resources: {}
 
     # @schema
     # additionalProperties: true
@@ -399,19 +395,6 @@ containerSecurityContext:
   capabilities:
     drop:
       - ALL
-
-# @schema
-# additionalProperties: true
-# @schema
-# -- Default resources of every container, initContainers included, that does
-# not set `resources`. Adjust them to the application.
-containerResources:
-  requests:
-    cpu: 100m
-    memory: 128Mi
-  limits:
-    cpu: 500m
-    memory: 256Mi
 
 tmpVolume:
   # -- Mount an emptyDir on `/tmp` in every container, initContainers included:
