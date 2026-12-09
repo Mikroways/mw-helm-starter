@@ -1,6 +1,6 @@
 containers:
   app:
-    extraEnvFrom:
+    extraEnvFrom: |
       - secretRef:
           name: some-name
       - configMapRef:
@@ -9,7 +9,7 @@ containers:
     image:
       repository: nginx
       tag: stable
-    extraEnvFrom:
+    extraEnvFrom: |
       - configMapRef:
           name: some-name
     config:

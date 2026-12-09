@@ -24,7 +24,7 @@ jobs:
             MY_VAR2: "value2"
           secretEnv:
             MY_SECRET_VAR: "secret_value1"
-        extraEnvFrom:
+        extraEnvFrom: |
           - secretRef:
               name: extra-secret
   job2:
@@ -64,6 +64,6 @@ jobs:
         image: 
           repository: busybox
           tag: 1.10.100
-        extraEnvFrom:
+        extraEnvFrom: |
           - secretRef:
               name: extra-secret
