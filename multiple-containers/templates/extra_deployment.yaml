@@ -32,11 +32,12 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "<CHARTNAME>.serviceAccountName" $ }}
+      automountServiceAccountToken: {{ $.Values.serviceAccount.automount }}
       securityContext:
-        {{- toYaml (default  $.Values.podSecurityContext $deploymentValues.podSecurityContext) | nindent 8 }}
+        {{- include "<CHARTNAME>.overrideKeys" (dict "base" $.Values.podSecurityContext "override" $deploymentValues.podSecurityContext) | nindent 8 }}
       {{- with $deploymentValues.initContainers }}
       initContainers:
-        {{- toYaml . | nindent 8 }}
+        {{- include "<CHARTNAME>.initContainers" (dict "root" $ "initContainers" .) | nindent 8 }}
       {{- end }}
       containers:
       {{- range $i, $container := $deploymentValues.containers }}
@@ -54,7 +55,7 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or $volumesHolder $deploymentValues.extraVolumes }}
+      {{- if or $volumesHolder $.Values.tmpVolume.enabled $deploymentValues.extraVolumes }}
       volumes:
         {{- range $containers, $persistence := $volumesHolder }}
         {{- range $volName, $volSpec := $persistence }}
@@ -62,6 +63,9 @@ spec:
           persistentVolumeClaim:
             claimName: {{ include "<CHARTNAME>.pvcName" (dict "root" $ "volumeName" $volName "volumeSpec" $volSpec) }}
         {{- end }}
+        {{- end }}
+        {{- if $.Values.tmpVolume.enabled }}
+        {{- include "<CHARTNAME>.tmpVolume" $ | nindent 8 }}
         {{- end }}
         {{- range $deploymentValues.extraVolumes }}
         - {{ toYaml . | nindent 10 }}

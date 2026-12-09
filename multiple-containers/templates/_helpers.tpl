@@ -173,3 +173,49 @@ otherwise one container silently gets the other one's variables.
 {{- end }}
 {{- end }}
 {{- end -}}
+
+{{/*
+Copy of base with the keys of override, for securityContext defaults that a pod
+or a container overrides key by key. merge is not used because it drops false
+values, for example readOnlyRootFilesystem: false.
+Arguments: base, override.
+*/}}
+{{- define "<CHARTNAME>.overrideKeys" -}}
+{{- $result := deepCopy (default dict .base) -}}
+{{- range $key, $value := (default dict .override) }}
+{{- $_ := set $result $key $value -}}
+{{- end }}
+{{- toYaml $result -}}
+{{- end -}}
+
+{{/*
+initContainers are copied as is, with the defaults of the other containers:
+containerSecurityContext key by key, containerResources when they set no
+resources, and the /tmp mount.
+Arguments: root, initContainers.
+*/}}
+{{- define "<CHARTNAME>.initContainers" -}}
+{{- $initContainers := list -}}
+{{- range .initContainers }}
+{{- $initContainer := deepCopy . -}}
+{{- $securityContext := include "<CHARTNAME>.overrideKeys" (dict "base" $.root.Values.containerSecurityContext "override" $initContainer.securityContext) | fromYaml -}}
+{{- $_ := set $initContainer "securityContext" $securityContext -}}
+{{- if not $initContainer.resources }}
+{{- $_ := set $initContainer "resources" (deepCopy (default dict $.root.Values.containerResources)) -}}
+{{- end }}
+{{- if $.root.Values.tmpVolume.enabled }}
+{{- $_ := set $initContainer "volumeMounts" (append (default list $initContainer.volumeMounts) (dict "name" "tmp" "mountPath" "/tmp")) -}}
+{{- end }}
+{{- $initContainers = append $initContainers $initContainer -}}
+{{- end }}
+{{- toYaml $initContainers -}}
+{{- end -}}
+
+{{/*
+emptyDir volume mounted on /tmp in every container when tmpVolume.enabled.
+*/}}
+{{- define "<CHARTNAME>.tmpVolume" -}}
+- name: tmp
+  emptyDir:
+    {{- toYaml (default dict .Values.tmpVolume.emptyDir) | nindent 4 }}
+{{- end -}}

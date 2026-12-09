@@ -46,15 +46,9 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- We usually recommend not to specify default resources and to leave this as
-    # a conscious choice for the user.
+    # -- Container resources. Empty uses `containerResources`. When set, they
+    # replace `containerResources` as a whole.
     resources: {}
-    # limits:
-    #   cpu: 100m
-    #   memory: 128Mi
-    # requests:
-    #   cpu: 100m
-    #   memory: 128Mi
 
     # @schema
     # additionalProperties: true
@@ -150,13 +144,9 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
+    # -- Overrides `containerSecurityContext` key by key, for example
+    # `readOnlyRootFilesystem: false`
     securityContext: {}
-      # capabilities:
-      #   drop:
-      #   - ALL
-      # readOnlyRootFilesystem: true
-      # runAsNonRoot: true
-      # runAsUser: 1000
 
     # @schema
     # additionalProperties: true
@@ -206,15 +196,14 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- We usually recommend not to specify default resources and to leave this as
-    # a conscious choice for the user.
-    resources: {}
-    # limits:
-    #   cpu: 100m
-    #   memory: 128Mi
-    # requests:
-    #   cpu: 100m
-    #   memory: 128Mi
+    # -- Container resources of the nginx sidecar. Adjust them to the application.
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
 
     # @schema
     # additionalProperties: true
@@ -308,13 +297,9 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
+    # -- Overrides `containerSecurityContext` key by key, for example
+    # `readOnlyRootFilesystem: false`
     securityContext: {}
-      # capabilities:
-      #   drop:
-      #   - ALL
-      # readOnlyRootFilesystem: true
-      # runAsNonRoot: true
-      # runAsUser: 1000
 
     # @schema
     # additionalProperties: true
@@ -369,6 +354,9 @@ serviceAccount:
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: ""
+  # Mount the service account token in the pods. Enable it only if the
+  # application calls the Kubernetes API.
+  automount: false
 
 # @schema
 # additionalProperties: true
@@ -376,9 +364,54 @@ serviceAccount:
 # @ignored
 podAnnotations: {}
 
-# @ignored
-podSecurityContext: {}
+# @schema
+# additionalProperties: true
+# @schema
+# -- Pod securityContext of the Deployment, jobs, cronjobs and extraDeployments.
+# The defaults meet the PodSecurity `restricted` profile. The images must run as
+# a non-root numeric user: set `runAsUser` only when their `USER` is a name.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
   # fsGroup: 2000
+
+# @schema
+# additionalProperties: true
+# @schema
+# -- Default securityContext of every container, initContainers included. The
+# `securityContext` of a container overrides it key by key. The defaults meet
+# the PodSecurity `restricted` profile. The root filesystem is read-only: the
+# containers can write only to `/tmp` (see `tmpVolume`) and to their volumes.
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# @schema
+# additionalProperties: true
+# @schema
+# -- Default resources of every container, initContainers included, that does
+# not set `resources`. Adjust them to the application.
+containerResources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+tmpVolume:
+  # -- Mount an emptyDir on `/tmp` in every container, initContainers included:
+  # the root filesystem is read-only
+  enabled: true
+  # @schema
+  # additionalProperties: true
+  # @schema
+  # -- emptyDir fields, for example `sizeLimit` or `medium`
+  emptyDir: {}
 
 
 service:

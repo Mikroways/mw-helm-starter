@@ -4,7 +4,7 @@ Render a container template used by different kubernetes manifests in this chart
 {{- define "<CHARTNAME>.containerManifest" -}}
 name: {{ .containerName }}
 securityContext:
-{{- toYaml ( default dict .container.securityContext ) | nindent 2 }}
+{{- include "<CHARTNAME>.overrideKeys" (dict "base" .root.Values.containerSecurityContext "override" .container.securityContext) | nindent 2 }}
 image: "{{ (.container.image | default dict).repository | default (.root.Values.image.repository) }}:{{ (.container.image| default dict).tag | default (.root.Values.image.tag | default .root.Chart.AppVersion) }}"
 imagePullPolicy: {{ (.container.image | default dict).pullPolicy | default (.root.Values.image.pullPolicy)  }}
 {{- if .container.env }}
@@ -53,15 +53,19 @@ startupProbe:
 {{- toYaml . | nindent 2 }}
 {{- end }}
 resources:
-{{- toYaml ( default dict .container.resources ) | nindent 2 }}
+{{- toYaml (default (default dict .root.Values.containerResources) .container.resources) | nindent 2 }}
 {{- if .container.persistence }}
 {{- $_ := set .volumesHolder .containerName .container.persistence -}}
 {{- end }}
-{{- if or .container.persistence .container.extraVolumeMounts }}
+{{- if or .container.persistence .root.Values.tmpVolume.enabled .container.extraVolumeMounts }}
 volumeMounts:
 {{- range $volName, $volSpec := .container.persistence }}
   - name: {{ $volName }}
     mountPath: {{ required (printf "%s container %s: persistence.%s.mountPath must be set" $.objectDescription $.containerName $volName) $volSpec.mountPath }}
+{{- end }}
+{{- if .root.Values.tmpVolume.enabled }}
+  - name: tmp
+    mountPath: /tmp
 {{- end }}
 {{- range $extraMount := .container.extraVolumeMounts }}
   - {{- toYaml $extraMount | nindent 4 }}

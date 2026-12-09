@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test the helm test pod
+templates:
+  - tests/test-connection.yaml
+set:
+  service.ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: http
+tests:
+  - it: Should run the test pod as a non-root user with the RuntimeDefault seccomp profile
+    asserts:
+      - equal:
+          path: spec.securityContext
+          value:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+      - equal:
+          path: spec.automountServiceAccountToken
+          value: false
+  - it: Should harden the test container and set its resources
+    asserts:
+      - equal:
+          path: spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      - equal:
+          path: spec.containers[0].resources
+          value:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+  - it: Should not write the response to the read-only root filesystem
+    asserts:
+      - contains:
+          path: spec.containers[0].args
+          content: --spider

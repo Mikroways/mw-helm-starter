@@ -8,10 +8,33 @@ metadata:
   annotations:
     "helm.sh/hook": test
 spec:
+  # busybox runs as root: the test pod sets a non-root user to meet the
+  # PodSecurity restricted profile.
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
   containers:
     - name: wget
       image: busybox:1.37
       command: ['wget']
-      args: ['{{ include "<CHARTNAME>.fullname" . }}:{{ include "<CHARTNAME>.servicePort" . }}']
+      # --spider does not save the response: the root filesystem is read-only.
+      args: ['--spider', '{{ include "<CHARTNAME>.fullname" . }}:{{ include "<CHARTNAME>.servicePort" . }}']
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi
   restartPolicy: Never
 {{- end }}

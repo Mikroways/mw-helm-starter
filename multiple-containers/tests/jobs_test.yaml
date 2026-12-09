@@ -35,8 +35,22 @@ tests:
             name: container1
             image: busybox:10.100.1000
             imagePullPolicy: IfNotPresent
-            resources: {}
-            securityContext: {}
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp
       - contains:
           path: spec.template.spec.containers
           content:
@@ -56,8 +70,22 @@ tests:
                   name: extra-secret
             image: alpine:latest
             imagePullPolicy: Always
-            resources: {}
-            securityContext: {}
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp
   - it: Should create one configmap for job containers
     values:
       - values/jobs_only_one.yaml
@@ -161,8 +189,22 @@ tests:
             image: busybox:1.10.100
             imagePullPolicy: IfNotPresent
             name: job3-container1
-            resources: {}
-            securityContext: {}
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp
             envFrom:
               - secretRef:
                   name: extra-secret

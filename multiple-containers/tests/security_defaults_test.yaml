@@ -1,0 +1,406 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test security defaults
+templates:
+  - configmap.yaml
+  - secret.yaml
+  - deployment.yaml
+  - job.yaml
+  - cronjob.yaml
+  - extra_deployment.yaml
+tests:
+  # Pod securityContext
+  - it: Should run the Deployment pod as non-root with the RuntimeDefault seccomp profile and no fixed user
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+  - it: Should use the same pod securityContext in jobs, cronjobs and extraDeployments
+    set:
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+      cronjobs.cleanup.schedule: "0 * * * *"
+      cronjobs.cleanup.containers.cleanup.command: ["./cleanup"]
+      extraDeployments.worker.containers.worker.command: ["./worker"]
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+        template: job.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.securityContext.seccompProfile.type
+          value: RuntimeDefault
+        template: cronjob.yaml
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+        template: extra_deployment.yaml
+  - it: Should let jobs, cronjobs and extraDeployments override podSecurityContext key by key
+    set:
+      jobs.migrate.podSecurityContext.fsGroup: 2000
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+      cronjobs.cleanup.schedule: "0 * * * *"
+      cronjobs.cleanup.podSecurityContext.fsGroup: 2000
+      cronjobs.cleanup.containers.cleanup.command: ["./cleanup"]
+      extraDeployments.worker.podSecurityContext.fsGroup: 2000
+      extraDeployments.worker.containers.worker.command: ["./worker"]
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 2000
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+        template: job.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.securityContext
+          value:
+            fsGroup: 2000
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+        template: cronjob.yaml
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroup: 2000
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+        template: extra_deployment.yaml
+
+  # Container securityContext
+  - it: Should apply containerSecurityContext to every container of the Deployment
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      - equal:
+          path: spec.template.spec.containers[1].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+  - it: Should apply containerSecurityContext to the containers of jobs
+    template: job.yaml
+    set:
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+  - it: Should let a container override containerSecurityContext key by key, false values included
+    template: deployment.yaml
+    set:
+      containers.app.securityContext.readOnlyRootFilesystem: false
+      containers.app.securityContext.runAsUser: 1001
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            runAsUser: 1001
+            capabilities:
+              drop:
+                - ALL
+
+  # initContainers
+  - it: Should apply the security, resources and /tmp defaults to initContainers
+    template: deployment.yaml
+    set:
+      initContainers:
+        - name: init
+          image: busybox:1.37
+          command: ["true"]
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0]
+          value:
+            name: init
+            image: busybox:1.37
+            command: ["true"]
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp
+  - it: Should keep the securityContext, resources and volumeMounts that an initContainer defines
+    template: deployment.yaml
+    set:
+      initContainers:
+        - name: init
+          image: busybox:1.37
+          securityContext:
+            readOnlyRootFilesystem: false
+          resources:
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      extraVolumes:
+        - name: data
+          emptyDir: {}
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+      - equal:
+          path: spec.template.spec.initContainers[0].resources
+          value:
+            limits:
+              memory: 64Mi
+      - equal:
+          path: spec.template.spec.initContainers[0].volumeMounts
+          value:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+  - it: Should apply the defaults to the initContainers of jobs
+    template: job.yaml
+    set:
+      jobs.migrate.initContainers:
+        - name: wait
+          image: busybox:1.37
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - exists:
+          path: spec.template.spec.initContainers[0].resources.limits
+
+  # Resources
+  - it: Should give containerResources to a container without resources
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].name
+          value: app
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+  - it: Should give the nginx sidecar its own resources
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: nginx
+      - equal:
+          path: spec.template.spec.containers[1].resources
+          value:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+  - it: Should give containerResources to the containers of jobs, cronjobs and extraDeployments
+    set:
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+      cronjobs.cleanup.schedule: "0 * * * *"
+      cronjobs.cleanup.containers.cleanup.command: ["./cleanup"]
+      extraDeployments.worker.containers.worker.command: ["./worker"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 256Mi
+        template: job.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].resources.limits.memory
+          value: 256Mi
+        template: cronjob.yaml
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 256Mi
+        template: extra_deployment.yaml
+  - it: Should replace containerResources as a whole when a container sets resources
+    template: deployment.yaml
+    set:
+      containers.app.resources.limits.memory: 1Gi
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            limits:
+              memory: 1Gi
+
+  # /tmp
+  - it: Should mount an emptyDir on /tmp in every container of the Deployment
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: tmp
+              mountPath: /tmp
+      - equal:
+          path: spec.template.spec.containers[1].volumeMounts
+          value:
+            - name: tmp
+              mountPath: /tmp
+  - it: Should mount /tmp in jobs, cronjobs and extraDeployments
+    set:
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+      cronjobs.cleanup.schedule: "0 * * * *"
+      cronjobs.cleanup.containers.cleanup.command: ["./cleanup"]
+      extraDeployments.worker.containers.worker.command: ["./worker"]
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+        template: job.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp
+        template: job.yaml
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+        template: cronjob.yaml
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp
+        template: cronjob.yaml
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+        template: extra_deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp
+        template: extra_deployment.yaml
+  - it: Should pass tmpVolume.emptyDir to the /tmp volume
+    template: deployment.yaml
+    set:
+      tmpVolume.emptyDir.sizeLimit: 64Mi
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir:
+              sizeLimit: 64Mi
+  - it: Should not mount /tmp when tmpVolume is disabled
+    template: deployment.yaml
+    set:
+      tmpVolume.enabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+  - it: Should mount /tmp next to persistence and extraVolumeMounts
+    template: deployment.yaml
+    set:
+      containers.app.persistence.data.mountPath: /data
+      containers.app.persistence.data.accessModes: [ReadWriteOnce]
+      containers.app.extraVolumeMounts:
+        - name: cache
+          mountPath: /var/cache/app
+      extraVolumes:
+        - name: cache
+          emptyDir: {}
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /var/cache/app
+      - lengthEqual:
+          path: spec.template.spec.volumes
+          count: 3
+
+  # Service account token
+  - it: Should not mount the service account token in any pod
+    set:
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+      cronjobs.cleanup.schedule: "0 * * * *"
+      cronjobs.cleanup.containers.cleanup.command: ["./cleanup"]
+      extraDeployments.worker.containers.worker.command: ["./worker"]
+    asserts:
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+        template: job.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.automountServiceAccountToken
+          value: false
+        template: cronjob.yaml
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+        template: extra_deployment.yaml
+  - it: Should mount the service account token when serviceAccount.automount is true
+    template: deployment.yaml
+    set:
+      serviceAccount.automount: true
+    asserts:
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: true
