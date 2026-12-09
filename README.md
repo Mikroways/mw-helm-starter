@@ -206,6 +206,21 @@ extraDeployments:
         emptyDir: {}
 ```
 
+### PHP-FPM with nginx
+
+[`php-fpm-nginx`](./php-fpm-nginx) uses the same templates as
+`multiple-containers`, with an `app` container for php-fpm and an `nginx`
+container in the same pod. The starter does not ship an nginx configuration, so
+both images are the project's own:
+
+* The nginx image must forward PHP requests to php-fpm on `127.0.0.1:9000` and
+  serve `/ngx-health` for its probes.
+* The php-fpm image must install
+  [php-fpm-healthcheck](https://github.com/renatomefi/php-fpm-healthcheck) and
+  enable `pm.status_path`.
+
+The probes in `values.yaml` are examples: rewrite them for each chart.
+
 ## Helm docs
 
 Default values are written using [helm-docs](https://github.com/norwoodj/helm-docs) format. We also provide GH Actions for:

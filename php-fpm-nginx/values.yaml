@@ -170,6 +170,9 @@ containers:
     # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+    # Example to rewrite for each chart: the image must install
+    # [php-fpm-healthcheck](https://github.com/renatomefi/php-fpm-healthcheck)
+    # and enable `pm.status_path` in php-fpm. The official php image has neither.
     livenessProbe:
       exec:
         command:
@@ -182,6 +185,9 @@ containers:
     # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+    # Example to rewrite for each chart: the image must install
+    # [php-fpm-healthcheck](https://github.com/renatomefi/php-fpm-healthcheck)
+    # and enable `pm.status_path` in php-fpm. The official php image has neither.
     readinessProbe:
       exec:
         command:
@@ -327,6 +333,8 @@ containers:
     # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+    # Example to rewrite for each chart: the nginx configuration must serve
+    # `/ngx-health`. The stock nginx image answers 404 there.
     livenessProbe:
       httpGet:
         path: /ngx-health
@@ -337,6 +345,8 @@ containers:
     # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+    # Example to rewrite for each chart: the nginx configuration must serve
+    # `/ngx-health`. The stock nginx image answers 404 there.
     readinessProbe:
       httpGet:
         path: /ngx-health
