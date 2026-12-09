@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test Ingress service port
+templates:
+  - ingress.yaml
+values:
+  - values/ingress.yaml
+tests:
+  - it: Should target servicePort when it is one of service.ports
+    set:
+      service.servicePort: 8080
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 8080
+  - it: Should fail when servicePort is not one of service.ports
+    set:
+      service.servicePort: 9090
+    asserts:
+      - failedTemplate:
+          errorPattern: "service.servicePort \\(9090\\) must be one of the ports in service.ports \\(8080, 4430\\)"
+  - it: Should fail when there is no Service
+    set:
+      service.ports: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "service.ports is empty"
