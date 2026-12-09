@@ -27,3 +27,12 @@ tests:
               - name: SERVICE
                 value: myservice
             command: ['sh', '-c', 'echo Initializing $SERVICE']
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp

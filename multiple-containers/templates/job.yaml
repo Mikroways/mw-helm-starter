@@ -26,11 +26,12 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "<CHARTNAME>.serviceAccountName" $ }}
+      automountServiceAccountToken: {{ $.Values.serviceAccount.automount }}
       securityContext:
-        {{- toYaml (default  $.Values.podSecurityContext $jobValues.podSecurityContext) | nindent 8 }}
+        {{- include "<CHARTNAME>.overrideKeys" (dict "base" $.Values.podSecurityContext "override" $jobValues.podSecurityContext) | nindent 8 }}
       {{- with $jobValues.initContainers }}
       initContainers:
-        {{- toYaml . | nindent 8 }}
+        {{- include "<CHARTNAME>.initContainers" (dict "root" $ "initContainers" .) | nindent 8 }}
       {{- end }}
       containers:
       {{- range $i, $container := (required (printf "Job %s must define .containers dictionary" $jobName) $jobValues.containers) }}
@@ -48,7 +49,8 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or $volumesHolder $jobValues.extraVolumes }}
+      {{- $podMountsTmp := include "<CHARTNAME>.podMountsTmp" (dict "root" $ "containers" $jobValues.containers "initContainers" $jobValues.initContainers) }}
+      {{- if or $volumesHolder $podMountsTmp $jobValues.extraVolumes }}
       volumes:
         {{- range $containers, $persistence := $volumesHolder }}
         {{- range $volName, $volSpec := $persistence }}
@@ -56,6 +58,9 @@ spec:
           persistentVolumeClaim:
             claimName: {{ include "<CHARTNAME>.pvcName" (dict "root" $ "volumeName" $volName "volumeSpec" $volSpec) }}
         {{- end }}
+        {{- end }}
+        {{- if $podMountsTmp }}
+        {{- include "<CHARTNAME>.tmpVolume" (dict "root" $ "volumesHolder" $volumesHolder "extraVolumes" $jobValues.extraVolumes "objectDescription" "Job" "objectName" (include "<CHARTNAME>.jobName" (dict "root" $ "job" $jobName))) | nindent 8 }}
         {{- end }}
         {{- range $jobValues.extraVolumes }}
         - {{ toYaml . | nindent 10 }}

@@ -173,3 +173,100 @@ otherwise one container silently gets the other one's variables.
 {{- end }}
 {{- end }}
 {{- end -}}
+
+{{/*
+Copy of base with the keys of override, for securityContext defaults that a pod
+or a container overrides key by key. merge is not used because it drops false
+values, for example readOnlyRootFilesystem: false.
+Arguments: base, override.
+*/}}
+{{- define "<CHARTNAME>.overrideKeys" -}}
+{{- $result := deepCopy (default dict .base) -}}
+{{- range $key, $value := (default dict .override) }}
+{{- $_ := set $result $key $value -}}
+{{- end }}
+{{- toYaml $result -}}
+{{- end -}}
+
+{{/*
+initContainers are copied as is, with the defaults of the other containers:
+containerSecurityContext key by key and the /tmp mount.
+Arguments: root, initContainers.
+*/}}
+{{- define "<CHARTNAME>.initContainers" -}}
+{{- $initContainers := list -}}
+{{- range .initContainers }}
+{{- $initContainer := deepCopy . -}}
+{{- $securityContext := include "<CHARTNAME>.overrideKeys" (dict "base" $.root.Values.containerSecurityContext "override" $initContainer.securityContext) | fromYaml -}}
+{{- $_ := set $initContainer "securityContext" $securityContext -}}
+{{- if include "<CHARTNAME>.mountTmp" (dict "root" $.root "container" $initContainer) }}
+{{- $_ := set $initContainer "volumeMounts" (append (default list $initContainer.volumeMounts) (dict "name" "tmp" "mountPath" "/tmp")) -}}
+{{- end }}
+{{- $initContainers = append $initContainers $initContainer -}}
+{{- end }}
+{{- toYaml $initContainers -}}
+{{- end -}}
+
+{{/*
+"true" when a container already mounts a volume on /tmp, with or without a
+trailing slash: persistence, extraVolumeMounts or, for initContainers,
+volumeMounts. The chart does not add its /tmp mount to that container.
+Argument: the container values.
+*/}}
+{{- define "<CHARTNAME>.mountsTmp" -}}
+{{- $mountPaths := list -}}
+{{- range $name, $spec := .persistence }}
+{{- $mountPaths = append $mountPaths (default dict $spec).mountPath -}}
+{{- end }}
+{{- range .extraVolumeMounts }}
+{{- $mountPaths = append $mountPaths .mountPath -}}
+{{- end }}
+{{- range .volumeMounts }}
+{{- $mountPaths = append $mountPaths .mountPath -}}
+{{- end }}
+{{- range $mountPaths }}
+{{- if eq (clean (toString .)) "/tmp" }}true{{ end }}
+{{- end }}
+{{- end -}}
+
+{{/*
+"true" when tmpVolume is enabled and the chart mounts /tmp in the container.
+Arguments: root, container.
+*/}}
+{{- define "<CHARTNAME>.mountTmp" -}}
+{{- if and .root.Values.tmpVolume.enabled (not (include "<CHARTNAME>.mountsTmp" .container)) }}true{{ end }}
+{{- end -}}
+
+{{/*
+"true" when the chart mounts /tmp in at least one container of the pod.
+Arguments: root, containers (dictionary), initContainers (list).
+*/}}
+{{- define "<CHARTNAME>.podMountsTmp" -}}
+{{- range $name, $container := .containers }}
+{{- include "<CHARTNAME>.mountTmp" (dict "root" $.root "container" $container) }}
+{{- end }}
+{{- range .initContainers }}
+{{- include "<CHARTNAME>.mountTmp" (dict "root" $.root "container" .) }}
+{{- end }}
+{{- end -}}
+
+{{/*
+emptyDir volume of tmpVolume. The volume name "tmp" is reserved: fail when
+persistence or extraVolumes of the pod use it.
+Arguments: root, volumesHolder, extraVolumes, objectDescription, objectName.
+*/}}
+{{- define "<CHARTNAME>.tmpVolume" -}}
+{{- $volumeNames := list -}}
+{{- range $container, $persistence := .volumesHolder }}
+{{- $volumeNames = concat $volumeNames (keys $persistence) -}}
+{{- end }}
+{{- range .extraVolumes }}
+{{- $volumeNames = append $volumeNames .name -}}
+{{- end }}
+{{- if has "tmp" $volumeNames }}
+{{- fail (printf "%s %s: the volume name \"tmp\" is reserved for tmpVolume. Rename the volume in persistence or extraVolumes, or set tmpVolume.enabled to false" .objectDescription .objectName) }}
+{{- end }}
+- name: tmp
+  emptyDir:
+    {{- toYaml (default dict .root.Values.tmpVolume.emptyDir) | nindent 4 }}
+{{- end -}}

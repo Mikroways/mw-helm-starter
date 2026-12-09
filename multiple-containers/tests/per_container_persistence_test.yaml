@@ -5,13 +5,19 @@ templates:
   - secret.yaml
   - deployment.yaml
 tests:
-  - it: Should have no volumes confired
+  - it: Should have only the /tmp volume when no persistence is configured
     template: deployment.yaml
     asserts:
-      - notExists:
+      - equal:
           path: spec.template.spec.containers[0].volumeMounts
-      - notExists:
+          value:
+            - name: tmp
+              mountPath: /tmp
+      - equal:
           path: spec.template.spec.volumes
+          value:
+            - name: tmp
+              emptyDir: {}
   - it: Should have volumes configured for each container
     template: deployment.yaml
     values:

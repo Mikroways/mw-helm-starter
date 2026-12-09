@@ -59,6 +59,8 @@ managing container environment variables and persistence:
   separation from `config.env` allows an independent management of secrets using
   tools like helm secret.
 * `persistence`: add support for creating and mounting volumes.
+* `extraVolumes` and `extraVolumeMounts`: add other volumes, for example an
+  `emptyDir` for a path that the application must write outside `/tmp`.
 
 
 ### Multiple containers
@@ -226,6 +228,135 @@ both images are the project's own:
   enable `pm.status_path`.
 
 The probes in `values.yaml` are examples: rewrite them for each chart.
+
+## Security defaults
+
+The charts that the three starters create meet the
+[PodSecurity `restricted` profile](https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted)
+with their default values:
+
+| Setting | Default | Values in `single-container` | Values in `multiple-containers` and `php-fpm-nginx` |
+|---|---|---|---|
+| Pod `securityContext` | `runAsNonRoot: true`, `seccompProfile.type: RuntimeDefault` | `podSecurityContext` | `podSecurityContext` |
+| Container `securityContext` | `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [ALL]` | `securityContext` | `containerSecurityContext` |
+| Writable `/tmp` | an `emptyDir` mounted on `/tmp` | `tmpVolume` | `tmpVolume` |
+| Service account token | not mounted | `serviceAccount.automount` | `serviceAccount.automount` |
+
+In `multiple-containers` and `php-fpm-nginx`, the defaults apply to every
+container: `containers`, `initContainers`, `jobs`, `cronjobs` and
+`extraDeployments`.
+
+* The `securityContext` of a container overrides `containerSecurityContext` key
+  by key. For example, `readOnlyRootFilesystem: false` keeps the other defaults.
+* The `podSecurityContext` of a job, cronjob or extraDeployment overrides
+  `podSecurityContext` key by key. For example, `fsGroup: 2000` keeps
+  `runAsNonRoot` and `seccompProfile`.
+* `initContainers` are copied as is. They get `containerSecurityContext` key by
+  key and the `/tmp` mount.
+
+The key-by-key override applies only to the first-level keys. A nested key
+replaces the default value as a whole. For example, this container loses
+`drop: [ALL]`, and the pod no longer meets the `restricted` profile:
+
+```yaml
+containers:
+  app:
+    securityContext:
+      capabilities:
+        add: [NET_BIND_SERVICE]
+```
+
+Write the complete value of the nested key:
+
+```yaml
+containers:
+  app:
+    securityContext:
+      capabilities:
+        drop: [ALL]
+        add: [NET_BIND_SERVICE]
+```
+
+The same applies to `seccompProfile` in the `podSecurityContext` of a job,
+cronjob or extraDeployment. This limit does not apply when you change
+`containerSecurityContext`, `podSecurityContext` or, in `single-container`,
+`securityContext` in your values file: Helm merges nested keys with the
+defaults.
+
+The `/tmp` volume:
+
+* The chart does not add its `/tmp` mount to a container that already mounts a
+  volume on `/tmp` with `persistence`, `extraVolumeMounts` or, for
+  `initContainers`, `volumeMounts`.
+* The volume name `tmp` is reserved. The chart fails when `persistence` or
+  `extraVolumes` use it in a pod that gets the `/tmp` mount. Rename the volume,
+  or set `tmpVolume.enabled` to `false`.
+
+The starters do not set `runAsUser`: the image sets the user. Set `runAsUser`
+only when the `USER` of the image is a name instead of a number. The kubelet
+can only check that a numeric user is not root.
+
+> [!WARNING]
+> With these defaults, a container does not start when its image runs as root.
+> A container that writes outside `/tmp` fails, because the root filesystem is
+> read-only. Fix the image: set a numeric non-root `USER`, and write only to
+> `/tmp` or to a mounted volume. If you cannot fix the image, change the values
+> of that container and write down why.
+
+The starters do not set resources: `resources` is empty in every container,
+the `nginx` sidecar included. A memory limit that does not match the
+application ends in `OOMKilled`, and copied values pass an audit that only
+checks that the values exist. Set `resources` in each container,
+initContainer, job, cronjob and extraDeployment:
+
+* A container uses only its own `resources`. It does not get the values of
+  another container.
+* To give default values to the pods of a namespace, use a `LimitRange`, not
+  the chart.
+* `autoscaling` needs `requests` in every container of the pod, from the values
+  or from a `LimitRange`. Without them, the HorizontalPodAutoscaler does not
+  scale.
+* To give the same values to many containers, use a YAML anchor in the values
+  file:
+
+```yaml
+cronjobs:
+  cleanup:
+    containers:
+      cleanup:
+        resources: &smallResources
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 64Mi
+  report:
+    containers:
+      report:
+        resources: *smallResources
+```
+
+The default images are examples with a pinned tag, so the chart starts with the
+default values. Replace them with the application image:
+
+* `single-container`: `nginxinc/nginx-unprivileged`. It runs as a non-root user
+  and listens on 8080, the `containerPort` in `values.yaml`.
+* `multiple-containers`: `registry.k8s.io/pause` for the `app` container. It
+  runs as a non-root user, opens no port and only waits. The `nginx` sidecar
+  already listens on 8080, so a second nginx in the same pod cannot start.
+* `php-fpm-nginx`: the images of the project (see above).
+
+`image.tag` is the tag of the example image, not the `appVersion`. When you
+change `image.repository`, change `image.tag` too, or set it to `""` to use the
+`appVersion` of `Chart.yaml`. In `multiple-containers`, a container that sets
+only `image.repository` also gets `image.tag`.
+
+`helm create -p` does not copy the `Chart.yaml` of the starter: the new chart
+has `appVersion: 0.1.0`. Set the `appVersion` before you use it as the tag.
+
+The helm test pod (`templates/tests/test-connection.yaml`) also meets the
+`restricted` profile. It runs `busybox` as user `65534`, because the `busybox`
+image runs as root.
 
 ## Helm docs
 

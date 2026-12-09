@@ -18,6 +18,8 @@ tests:
       appVersion: 10.100.1000
     set:
       nameOverride: myapp
+      # Without a tag in the container and in image.tag, the tag is the appVersion.
+      image.tag: ""
     template: cronjob.yaml
     asserts:
       - hasDocuments:
@@ -42,7 +44,15 @@ tests:
             image: busybox:10.100.1000
             imagePullPolicy: IfNotPresent
             resources: {}
-            securityContext: {}
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp
       - contains:
           path: spec.jobTemplate.spec.template.spec.containers
           content:
@@ -63,7 +73,15 @@ tests:
             image: alpine:latest
             imagePullPolicy: Always
             resources: {}
-            securityContext: {}
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp
   - it: Should create one configmap for job containers
     values:
       - values/cronjobs_only_one.yaml

@@ -1,3 +1,27 @@
+{{- /*
+The chart mounts an emptyDir on /tmp, unless the container already mounts a
+volume there. The volume name "tmp" is then reserved.
+*/ -}}
+{{- $mountPaths := list -}}
+{{- if .Values.persistence.enabled }}
+{{- $mountPaths = append $mountPaths .Values.persistence.mountPath -}}
+{{- end }}
+{{- range .Values.extraVolumeMounts }}
+{{- $mountPaths = append $mountPaths .mountPath -}}
+{{- end }}
+{{- $mountTmp := and .Values.tmpVolume.enabled (not (include "<CHARTNAME>.mountsTmp" $mountPaths)) -}}
+{{- if $mountTmp }}
+{{- $volumeNames := list -}}
+{{- if .Values.persistence.enabled }}
+{{- $volumeNames = append $volumeNames .Values.persistence.mountName -}}
+{{- end }}
+{{- range .Values.extraVolumes }}
+{{- $volumeNames = append $volumeNames .name -}}
+{{- end }}
+{{- if has "tmp" $volumeNames }}
+{{- fail "the volume name \"tmp\" is reserved for tmpVolume: rename it in persistence.mountName or extraVolumes, or set tmpVolume.enabled to false" }}
+{{- end }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,6 +51,7 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "<CHARTNAME>.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
@@ -71,10 +96,19 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.persistence.enabled }}
+          {{- if or .Values.persistence.enabled $mountTmp .Values.extraVolumeMounts }}
           volumeMounts:
+            {{- if .Values.persistence.enabled }}
             - name: {{ required "persistence.mountName must be set" .Values.persistence.mountName }}
               mountPath: {{ required "persistence.mountPath must be set" .Values.persistence.mountPath }}
+            {{- end }}
+            {{- if $mountTmp }}
+            - name: tmp
+              mountPath: /tmp
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
@@ -88,9 +122,19 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if .Values.persistence.enabled }}
+      {{- if or .Values.persistence.enabled $mountTmp .Values.extraVolumes }}
       volumes:
+        {{- if .Values.persistence.enabled }}
         - name: {{ .Values.persistence.mountName }}
           persistentVolumeClaim:
             claimName: {{ include "<CHARTNAME>.pvcName" . }}
+        {{- end }}
+        {{- if $mountTmp }}
+        - name: tmp
+          emptyDir:
+            {{- toYaml (default dict .Values.tmpVolume.emptyDir) | nindent 12 }}
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}

@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test the /tmp volume when the values already use /tmp or the tmp name
+templates:
+  - configmap.yaml
+  - secret.yaml
+  - deployment.yaml
+  - job.yaml
+tests:
+  # fullnameOverride: in the starter folder the chart name is <CHARTNAME>, and
+  # helm-unittest removes the start of an error message that contains it.
+  - it: Should fail when a persistence volume named tmp is mounted on /tmp
+    template: deployment.yaml
+    set:
+      fullnameOverride: myapp
+      containers.app.persistence.tmp:
+        mountPath: /tmp
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi
+    asserts:
+      - failedTemplate:
+          errorPattern: '^Deployment myapp: the volume name "tmp" is reserved for tmpVolume'
+  - it: Should fail when a persistence volume named tmp is mounted elsewhere
+    template: deployment.yaml
+    set:
+      containers.app.persistence.tmp:
+        mountPath: /data
+        accessModes: [ReadWriteOnce]
+    asserts:
+      - failedTemplate:
+          errorPattern: 'the volume name "tmp" is reserved for tmpVolume'
+  - it: Should fail when an extraVolume is named tmp
+    template: deployment.yaml
+    set:
+      extraVolumes:
+        - name: tmp
+          emptyDir: {}
+    asserts:
+      - failedTemplate:
+          errorPattern: 'the volume name "tmp" is reserved for tmpVolume'
+  - it: Should name the job when its extraVolume is named tmp
+    template: job.yaml
+    set:
+      fullnameOverride: myapp
+      jobs.migrate.containers.migrate.command: ["./migrate"]
+      jobs.migrate.extraVolumes:
+        - name: tmp
+          emptyDir: {}
+    asserts:
+      - failedTemplate:
+          errorPattern: '^Job migrate-myapp: the volume name "tmp" is reserved for tmpVolume'
+  - it: Should not add the /tmp mount to a container that mounts persistence on /tmp
+    template: deployment.yaml
+    set:
+      containers.app.persistence.scratch:
+        mountPath: /tmp
+        accessModes: [ReadWriteOnce]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: scratch
+              mountPath: /tmp
+      - equal:
+          path: spec.template.spec.containers[1].volumeMounts
+          value:
+            - name: tmp
+              mountPath: /tmp
+  - it: Should not add the /tmp mount to a container with an extraVolumeMount on /tmp/
+    template: deployment.yaml
+    set:
+      extraVolumes:
+        - name: scratch
+          emptyDir: {}
+      containers.app.extraVolumeMounts:
+        - name: scratch
+          mountPath: /tmp/
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: scratch
+              mountPath: /tmp/
+  - it: Should not add the /tmp mount to an initContainer that mounts /tmp
+    template: deployment.yaml
+    set:
+      extraVolumes:
+        - name: scratch
+          emptyDir: {}
+      initContainers:
+        - name: init
+          image: busybox:1.37
+          volumeMounts:
+            - name: scratch
+              mountPath: /tmp
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].volumeMounts
+          value:
+            - name: scratch
+              mountPath: /tmp
+  - it: Should accept an extraVolume named tmp when tmpVolume is disabled
+    template: deployment.yaml
+    set:
+      tmpVolume.enabled: false
+      extraVolumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes
+          value:
+            - name: tmp
+              emptyDir:
+                medium: Memory

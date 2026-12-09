@@ -45,11 +45,12 @@ spec:
             {{- tpl (toYaml .) $ | nindent 12 }}
           {{- end }}
           serviceAccountName: {{ include "<CHARTNAME>.serviceAccountName" $ }}
+          automountServiceAccountToken: {{ $.Values.serviceAccount.automount }}
           securityContext:
-            {{- toYaml (default  $.Values.podSecurityContext $cronjobValues.podSecurityContext) | nindent 12 }}
+            {{- include "<CHARTNAME>.overrideKeys" (dict "base" $.Values.podSecurityContext "override" $cronjobValues.podSecurityContext) | nindent 12 }}
           {{- with $cronjobValues.initContainers }}
           initContainers:
-            {{- toYaml . | nindent 12 }}
+            {{- include "<CHARTNAME>.initContainers" (dict "root" $ "initContainers" .) | nindent 12 }}
           {{- end }}
           containers:
           {{- range $i, $container := (required (printf "cronjob %s must define .containers dictionary" $cronjobName) $cronjobValues.containers) }}
@@ -67,7 +68,8 @@ spec:
           tolerations:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- if or $volumesHolder $cronjobValues.extraVolumes }}
+          {{- $podMountsTmp := include "<CHARTNAME>.podMountsTmp" (dict "root" $ "containers" $cronjobValues.containers "initContainers" $cronjobValues.initContainers) }}
+          {{- if or $volumesHolder $podMountsTmp $cronjobValues.extraVolumes }}
           volumes:
             {{- range $containers, $persistence := $volumesHolder }}
             {{- range $volName, $volSpec := $persistence }}
@@ -75,6 +77,9 @@ spec:
               persistentVolumeClaim:
                 claimName: {{ include "<CHARTNAME>.pvcName" (dict "root" $ "volumeName" $volName "volumeSpec" $volSpec) }}
             {{- end }}
+            {{- end }}
+            {{- if $podMountsTmp }}
+            {{- include "<CHARTNAME>.tmpVolume" (dict "root" $ "volumesHolder" $volumesHolder "extraVolumes" $cronjobValues.extraVolumes "objectDescription" "CronJob" "objectName" (include "<CHARTNAME>.cronjobName" (dict "root" $ "cronjob" $cronjobName))) | nindent 12 }}
             {{- end }}
             {{- range $cronjobValues.extraVolumes }}
             - {{ toYaml . | nindent 14 }}

@@ -10,11 +10,16 @@ image:
   # this value
   pullPolicy: IfNotPresent
   # -- Main image repository defined as default values when container dont set
-  # this value
-  repository: nginx
+  # this value. The default image is an example: it only waits, as a non-root
+  # user and without ports, so the chart starts with the default values next to
+  # the nginx sidecar on 8080. Replace it with the application image, and
+  # change `tag` too.
+  repository: registry.k8s.io/pause
   # -- Main image tag defined as default values when container dont set
-  # this value. If empty uses Chart.appVersion
-  tag: ""
+  # this value. The default is the tag of the example image. When you change
+  # `repository`, change the tag too, or set it to "" to use the chart
+  # appVersion.
+  tag: "3.10.2"
 
 # -- Array of initContainers. Each element can use fields as explained by
 # `kubectl explain pod.spec.initContainers[]`
@@ -41,20 +46,16 @@ containers:
       # -- Image pullPolicy
       pullPolicy: IfNotPresent
       # -- Overrides the image tag whose default is main image:tag or chart appVersion.
+      # The main image.tag is the tag of the example image: when you set
+      # `repository` here, set the tag too, or set the main image.tag to "".
       tag: ""
 
     # @schema
     # additionalProperties: true
     # @schema
-    # -- We usually recommend not to specify default resources and to leave this as
-    # a conscious choice for the user.
+    # -- Container resources. Empty on purpose: set the requests and limits of
+    # the application. A LimitRange in the namespace can set default values.
     resources: {}
-    # limits:
-    #   cpu: 100m
-    #   memory: 128Mi
-    # requests:
-    #   cpu: 100m
-    #   memory: 128Mi
 
     # @schema
     # additionalProperties: true
@@ -150,13 +151,10 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
+    # -- Overrides the first-level keys of `containerSecurityContext`, for
+    # example `readOnlyRootFilesystem: false`. A nested key, like
+    # `capabilities`, replaces the default as a whole.
     securityContext: {}
-      # capabilities:
-      #   drop:
-      #   - ALL
-      # readOnlyRootFilesystem: true
-      # runAsNonRoot: true
-      # runAsUser: 1000
 
     # @schema
     # additionalProperties: true
@@ -206,15 +204,10 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- We usually recommend not to specify default resources and to leave this as
-    # a conscious choice for the user.
+    # -- Container resources of the nginx sidecar. Empty on purpose: its CPU
+    # and memory depend on the traffic of the application. A LimitRange in the
+    # namespace can set default values.
     resources: {}
-    # limits:
-    #   cpu: 100m
-    #   memory: 128Mi
-    # requests:
-    #   cpu: 100m
-    #   memory: 128Mi
 
     # @schema
     # additionalProperties: true
@@ -308,13 +301,10 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
+    # -- Overrides the first-level keys of `containerSecurityContext`, for
+    # example `readOnlyRootFilesystem: false`. A nested key, like
+    # `capabilities`, replaces the default as a whole.
     securityContext: {}
-      # capabilities:
-      #   drop:
-      #   - ALL
-      # readOnlyRootFilesystem: true
-      # runAsNonRoot: true
-      # runAsUser: 1000
 
     # @schema
     # additionalProperties: true
@@ -369,6 +359,9 @@ serviceAccount:
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: ""
+  # Mount the service account token in the pods. Enable it only if the
+  # application calls the Kubernetes API.
+  automount: false
 
 # @schema
 # additionalProperties: true
@@ -376,9 +369,42 @@ serviceAccount:
 # @ignored
 podAnnotations: {}
 
-# @ignored
-podSecurityContext: {}
+# @schema
+# additionalProperties: true
+# @schema
+# -- Pod securityContext of the Deployment, jobs, cronjobs and extraDeployments.
+# The defaults meet the PodSecurity `restricted` profile. The images must run as
+# a non-root numeric user: set `runAsUser` only when their `USER` is a name.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
   # fsGroup: 2000
+
+# @schema
+# additionalProperties: true
+# @schema
+# -- Default securityContext of every container, initContainers included. The
+# `securityContext` of a container overrides its first-level keys: a nested key,
+# like `capabilities`, replaces the default as a whole. The defaults meet
+# the PodSecurity `restricted` profile. The root filesystem is read-only: the
+# containers can write only to `/tmp` (see `tmpVolume`) and to their volumes.
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+tmpVolume:
+  # -- Mount an emptyDir on `/tmp` in every container, initContainers included:
+  # the root filesystem is read-only
+  enabled: true
+  # @schema
+  # additionalProperties: true
+  # @schema
+  # -- emptyDir fields, for example `sizeLimit` or `medium`
+  emptyDir: {}
 
 
 service:
