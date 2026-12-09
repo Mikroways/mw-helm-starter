@@ -111,10 +111,12 @@ containers:
         # MY_SECRET_ENV_VAR: "supersecret"
         # MY_SECRET_TPL_ENV_VAR: "{{ .Values.global.superSecret }}"
 
-    # -- Array of container extra objects from where to set environment
-    # variables.
-    # `kubectl explain pod.spec.containers.envFrom`
-    extraEnvFrom: []
+    # -- String with a YAML list of extra sources of environment variables, as
+    # explained by `kubectl explain pod.spec.containers.envFrom`. It is rendered
+    # with tpl, so it allows gotpl expressions. See the jobs example below.
+    extraEnvFrom: ""
+      # - secretRef:
+      #     name: "{{ .Values.global.extraSecret }}"
 
     # -- Array of container ports. Each element can use fields as explained by
     # `kubectl explain pod.spec.containers[].ports`
@@ -266,10 +268,12 @@ containers:
         # MY_SECRET_ENV_VAR: "supersecret"
         # MY_SECRET_TPL_ENV_VAR: "{{ .Values.global.superSecret }}"
 
-    # -- Array of container extra objects from where to set environment
-    # variables.
-    # `kubectl explain pod.spec.containers.envFrom`
-    extraEnvFrom: []
+    # -- String with a YAML list of extra sources of environment variables, as
+    # explained by `kubectl explain pod.spec.containers.envFrom`. It is rendered
+    # with tpl, so it allows gotpl expressions. See the jobs example below.
+    extraEnvFrom: ""
+      # - secretRef:
+      #     name: "{{ .Values.global.extraSecret }}"
 
     # -- Array of container ports. Each element can use fields as explained by
     # `kubectl explain pod.spec.containers[].ports`
@@ -507,7 +511,7 @@ extraVolumes: []
 # @schema
 # -- Dictionary of jobs. Key is the job name and value repeats a deployment
 # podTemplate adding custom job fields.
-# @default -- migration job only
+# @default -- No jobs. See values.yaml for a commented migration job
 jobs: {}
   # ## -- Database migrations job example
   # db-migrations:
