@@ -212,8 +212,9 @@ containers:
       repository: nginxinc/nginx-unprivileged
       # -- Image pullPolicy
       pullPolicy: IfNotPresent
-      # -- Overrides the image tag whose default is the chart appVersion.
-      tag: ""
+      # -- Overrides the image tag whose default is the main image tag or chart
+      # appVersion. Set it for third party images: their tag is not the appVersion.
+      tag: "1.30.6-alpine"
 
     # @schema
     # additionalProperties: true

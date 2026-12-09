@@ -12,7 +12,7 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  schedule: {{ required "cronjob %s requires schedule to be defined" $cronjobValues.schedule | quote}}
+  schedule: {{ required (printf "cronjob %s requires schedule to be defined" $cronjobName) $cronjobValues.schedule | quote}}
   suspend: {{ default "false" $cronjobValues.suspend }}
   {{- with $cronjobValues.startingDeadlineSeconds }}
   startingDeadlineSeconds: {{ . }}
