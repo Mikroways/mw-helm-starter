@@ -18,6 +18,8 @@ tests:
       appVersion: 10.100.1000
     set:
       nameOverride: myapp
+      # Without a tag in the container and in image.tag, the tag is the appVersion.
+      image.tag: ""
     template: job.yaml
     asserts:
       - hasDocuments:

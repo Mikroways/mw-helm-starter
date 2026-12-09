@@ -10,11 +10,14 @@ image:
   # this value
   pullPolicy: IfNotPresent
   # -- Main image repository defined as default values when container dont set
-  # this value
-  repository: nginx
+  # this value. The default image only waits, as a non-root user and without
+  # ports, so the chart starts with the default values next to the nginx
+  # sidecar on 8080. Replace it with the application image.
+  repository: registry.k8s.io/pause
   # -- Main image tag defined as default values when container dont set
-  # this value. If empty uses Chart.appVersion
-  tag: ""
+  # this value. If empty uses Chart.appVersion. Set it for third party images:
+  # their tag is not the appVersion.
+  tag: "3.10.2"
 
 # -- Array of initContainers. Each element can use fields as explained by
 # `kubectl explain pod.spec.initContainers[]`
