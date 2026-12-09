@@ -308,16 +308,23 @@ can only check that a numeric user is not root.
 
 The resource values are a starting point: adjust them to each application.
 
-The default images are placeholders with a pinned tag, so the chart starts with
-the default values. Replace them with the application image:
+The default images are examples with a pinned tag, so the chart starts with the
+default values. Replace them with the application image:
 
 * `single-container`: `nginxinc/nginx-unprivileged`. It runs as a non-root user
   and listens on 8080, the `containerPort` in `values.yaml`.
 * `multiple-containers`: `registry.k8s.io/pause` for the `app` container. It
   runs as a non-root user, opens no port and only waits. The `nginx` sidecar
   already listens on 8080, so a second nginx in the same pod cannot start.
-  A container that sets only `image.repository` gets the tag of `image.tag`.
 * `php-fpm-nginx`: the images of the project (see above).
+
+`image.tag` is the tag of the example image, not the `appVersion`. When you
+change `image.repository`, change `image.tag` too, or set it to `""` to use the
+`appVersion` of `Chart.yaml`. In `multiple-containers`, a container that sets
+only `image.repository` also gets `image.tag`.
+
+`helm create -p` does not copy the `Chart.yaml` of the starter: the new chart
+has `appVersion: 0.1.0`. Set the `appVersion` before you use it as the tag.
 
 The helm test pod (`templates/tests/test-connection.yaml`) also meets the
 `restricted` profile. It runs `busybox` as user `65534`, because the `busybox`

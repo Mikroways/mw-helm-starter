@@ -10,13 +10,15 @@ image:
   # this value
   pullPolicy: IfNotPresent
   # -- Main image repository defined as default values when container dont set
-  # this value. The default image only waits, as a non-root user and without
-  # ports, so the chart starts with the default values next to the nginx
-  # sidecar on 8080. Replace it with the application image.
+  # this value. The default image is an example: it only waits, as a non-root
+  # user and without ports, so the chart starts with the default values next to
+  # the nginx sidecar on 8080. Replace it with the application image, and
+  # change `tag` too.
   repository: registry.k8s.io/pause
   # -- Main image tag defined as default values when container dont set
-  # this value. If empty uses Chart.appVersion. Set it for third party images:
-  # their tag is not the appVersion.
+  # this value. The default is the tag of the example image. When you change
+  # `repository`, change the tag too, or set it to "" to use the chart
+  # appVersion.
   tag: "3.10.2"
 
 # -- Array of initContainers. Each element can use fields as explained by
@@ -44,6 +46,8 @@ containers:
       # -- Image pullPolicy
       pullPolicy: IfNotPresent
       # -- Overrides the image tag whose default is main image:tag or chart appVersion.
+      # The main image.tag is the tag of the example image: when you set
+      # `repository` here, set the tag too, or set the main image.tag to "".
       tag: ""
 
     # @schema

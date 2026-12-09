@@ -6,14 +6,15 @@
 replicaCount: 1
 
 image:
-  # -- Image to use for deploying. The default image runs as a non-root user
-  # and listens on 8080, so the chart starts with the default values. Replace
-  # it with the application image.
+  # -- Image to use for deploying. The default image is an example: it runs as
+  # a non-root user and listens on 8080, so the chart starts with the default
+  # values. Replace it with the application image, and change `tag` too.
   repository: nginxinc/nginx-unprivileged
   # -- Image pullPolicy
   pullPolicy: IfNotPresent
-  # -- Overrides the image tag whose default is the chart appVersion. Set it for
-  # third party images: their tag is not the appVersion.
+  # -- Image tag. The default is the tag of the example image. When you change
+  # `repository`, change the tag too, or set it to "" to use the chart
+  # appVersion.
   tag: "1.30.6-alpine"
 
 # --Array of objects, each one having key `name:` and value is a secretName.
