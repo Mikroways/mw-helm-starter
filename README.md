@@ -88,7 +88,6 @@ containers:
 
     resources:
       limits:
-        cpu: 100m
         memory: 128Mi
       requests:
         cpu: 100m
@@ -309,10 +308,18 @@ application ends in `OOMKilled`, and copied values pass an audit that only
 checks that the values exist. Set `resources` in each container,
 initContainer, job, cronjob and extraDeployment:
 
+* Set the CPU and memory `requests` and the memory `limits`. The CPU request
+  gives each container its share of the CPU when the node is full.
+* A CPU limit is optional. The kernel throttles a container that uses its CPU
+  quota, even when the node has free CPU. If you set a CPU limit, write down
+  why, size it for the bursts of the application and not for the average, and
+  keep the threads of the runtime under it. With `worker_processes auto`, nginx
+  starts one worker per CPU of the node, not of the limit.
 * A container uses only its own `resources`. It does not get the values of
   another container.
 * To give default values to the pods of a namespace, use a `LimitRange`, not
-  the chart.
+  the chart. A default CPU limit in the `LimitRange` also applies to the
+  `nginx` sidecar.
 * `autoscaling` needs `requests` in every container of the pod, from the values
   or from a `LimitRange`. Without them, the HorizontalPodAutoscaler does not
   scale.
