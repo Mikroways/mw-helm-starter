@@ -47,8 +47,11 @@ containers:
     # @schema
     # additionalProperties: true
     # @schema
-    # -- Container resources. Empty on purpose: set the requests and limits of
-    # the application. A LimitRange in the namespace can set default values.
+    # -- Container resources. Empty on purpose: set the CPU and memory requests
+    # and the memory limit of the application, and write down where the values
+    # come from. A CPU limit is optional: it throttles the container even when
+    # the node has free CPU. A LimitRange in the namespace can set default
+    # values.
     resources: {}
 
     # @schema
@@ -205,7 +208,11 @@ containers:
     # additionalProperties: true
     # @schema
     # -- Container resources of the nginx sidecar. Empty on purpose: its CPU
-    # and memory depend on the traffic of the application. A LimitRange in the
+    # and memory depend on the traffic of the application. Set the CPU and
+    # memory requests and the memory limit. A CPU limit is optional. If you set
+    # one, set `worker_processes` in the nginx configuration to match it: with
+    # `auto`, nginx starts one worker per CPU of the node, not of the limit, and
+    # the limit slows down every request of the pod. A LimitRange in the
     # namespace can set default values.
     resources: {}
 
