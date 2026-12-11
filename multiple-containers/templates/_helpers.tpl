@@ -138,19 +138,24 @@ not expose and traffic never arrives.
 {{- end -}}
 
 {{/*
-Container that kubectl logs, exec and attach use without -c: the value of the
-kubectl.kubernetes.io/default-container annotation of the pod. It must be one
-of .Values.containers: otherwise the annotation names a container that does
-not exist, for example after a rename of app. Empty when defaultContainer is
-empty.
+Value of the kubectl.kubernetes.io/default-container annotation of a pod: the
+container that kubectl logs, exec and attach use without -c. The value must be
+one of the containers of the pod: otherwise the annotation names a container
+that does not exist, for example after a rename of app. Empty when the value is
+empty, or when podAnnotations already has the annotation: the annotation of the
+user takes precedence.
+Arguments: value, containers, podAnnotations, key (the path of the value in the
+error message).
 */}}
 {{- define "<CHARTNAME>.defaultContainer" -}}
-{{- with .Values.defaultContainer -}}
-{{- $containers := default dict $.Values.containers -}}
+{{- with .value -}}
+{{- $containers := default dict $.containers -}}
 {{- if not (hasKey $containers .) -}}
-{{- fail (printf "defaultContainer %q must be one of the containers (%s)" . (join ", " (keys $containers | sortAlpha))) -}}
+{{- fail (printf "%s %q must be one of the containers (%s)" $.key . (join ", " (keys $containers | sortAlpha))) -}}
 {{- end -}}
+{{- if not (hasKey (default dict $.podAnnotations) "kubectl.kubernetes.io/default-container") -}}
 {{- . -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 

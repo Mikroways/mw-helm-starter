@@ -1,5 +1,5 @@
 {{- $volumesHolder := dict }}
-{{- $defaultContainer := include "<CHARTNAME>.defaultContainer" . }}
+{{- $defaultContainer := include "<CHARTNAME>.defaultContainer" (dict "value" .Values.defaultContainer "containers" .Values.containers "podAnnotations" .Values.podAnnotations "key" "defaultContainer") }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,9 +18,8 @@ spec:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
-        {{- /* The same annotation in podAnnotations takes precedence */}}
-        {{- if and $defaultContainer (not (hasKey (default dict .Values.podAnnotations) "kubectl.kubernetes.io/default-container")) }}
-        kubectl.kubernetes.io/default-container: {{ $defaultContainer | quote }}
+        {{- with $defaultContainer }}
+        kubectl.kubernetes.io/default-container: {{ . | quote }}
         {{- end }}
       {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}

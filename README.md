@@ -73,6 +73,8 @@ managing container environment variables and persistence:
   `kubectl attach` use without `-c`, in the
   `kubectl.kubernetes.io/default-container` annotation of the pod. The default
   is `app`, also in `php-fpm-nginx`. When you rename `app`, change it too.
+  Each `extraDeployments.<name>` can set its own `defaultContainer`, one of its
+  `containers`. It has no default: without it, that pod has no annotation.
 
 ConfigMaps and Secrets for `config.env` and `config.secretEnv` are named after
 the container, so containers with the same name in `containers`, `jobs`,

@@ -410,6 +410,9 @@
               "$ref": "#/properties/containers/properties/app"
             },
             "type": "object"
+          },
+          "defaultContainer": {
+            "type": "string"
           }
         },
         "type": "object"

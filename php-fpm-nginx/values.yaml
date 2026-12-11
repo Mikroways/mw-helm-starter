@@ -738,6 +738,8 @@ jobs: {}
 #       type: object
 #       additionalProperties:
 #         $ref: "#/properties/containers/properties/app"
+#     defaultContainer:
+#       type: string
 # @schema
 # -- Dictionary of extra deployments. Key is the deployment name and value
 # repeats a deployment podTemplate adding custom deployments fields. Please see values.yaml for commented examples.
@@ -749,6 +751,13 @@ extraDeployments: {}
   # # @schema
   # # -- Queue worker deployment
   # queue:
+  #   # -- Optional, without a default. Container that `kubectl logs`,
+  #   # `kubectl exec` and `kubectl attach` use without `-c` when the pod has
+  #   # several containers, in the `kubectl.kubernetes.io/default-container`
+  #   # annotation of the pod. It must be a key of `containers`. Without it, the
+  #   # pod has no annotation. The same annotation in `podAnnotations` takes
+  #   # precedence.
+  #   defaultContainer: queue
   #   containers:
   #     queue:
   #       # @schema

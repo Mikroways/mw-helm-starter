@@ -5,6 +5,7 @@ templates:
   - configmap.yaml
   - secret.yaml
   - deployment.yaml
+  - extra_deployment.yaml
 tests:
   - it: Should set the app container as the default container of the pod
     template: deployment.yaml
@@ -74,3 +75,51 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: 'defaultContainer "web" must be one of the containers \(app, nginx\)'
+  - it: Should set the defaultContainer of an extraDeployment in its pod
+    template: extra_deployment.yaml
+    values:
+      - values/extra_deployment_default_container.yaml
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["kubectl.kubernetes.io/default-container"]
+          value: worker
+      - equal:
+          path: spec.template.spec.containers[0].name
+          value: exporter
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: worker
+  - it: Should not set the annotation in an extraDeployment without defaultContainer
+    template: extra_deployment.yaml
+    set:
+      extraDeployments.worker.containers.exporter.image.repository: registry.k8s.io/pause
+      extraDeployments.worker.containers.worker.image.repository: registry.k8s.io/pause
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations["kubectl.kubernetes.io/default-container"]
+      - exists:
+          path: spec.template.metadata.annotations["checksum/config"]
+  - it: Should fail when the defaultContainer of an extraDeployment is not one of its containers
+    template: extra_deployment.yaml
+    values:
+      - values/extra_deployment_default_container.yaml
+    set:
+      extraDeployments.worker.defaultContainer: app
+    asserts:
+      - failedTemplate:
+          errorPattern: 'extraDeployments\.worker\.defaultContainer "app" must be one of the containers \(exporter, worker\)'
+  - it: Should use the default container of the podAnnotations of an extraDeployment
+    template: extra_deployment.yaml
+    values:
+      - values/extra_deployment_default_container.yaml
+    set:
+      extraDeployments.worker.podAnnotations:
+        kubectl.kubernetes.io/default-container: exporter
+        example.com/team: payments
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["kubectl.kubernetes.io/default-container"]
+          value: exporter
+      - equal:
+          path: spec.template.metadata.annotations["example.com/team"]
+          value: payments
