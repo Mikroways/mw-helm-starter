@@ -2,6 +2,7 @@
 {{- $secretSHA := include (print $.Template.BasePath "/secret.yaml") . | sha256sum -}}
 {{ range $deploymentName, $deploymentValues := .Values.extraDeployments }}
 {{- $volumesHolder := dict }}
+{{- $defaultContainer := include "<CHARTNAME>.defaultContainer" (dict "value" $deploymentValues.defaultContainer "containers" $deploymentValues.containers "podAnnotations" $deploymentValues.podAnnotations "key" (printf "extraDeployments.%s.defaultContainer" $deploymentName)) }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -21,6 +22,9 @@ spec:
       annotations:
         checksum/config: {{ $configSHA }}
         checksum/secret: {{ $secretSHA }}
+        {{- with $defaultContainer }}
+        kubectl.kubernetes.io/default-container: {{ . | quote }}
+        {{- end }}
       {{- with $deploymentValues.podAnnotations }}
         {{- toYaml . | nindent 8 }}
       {{- end }}

@@ -1,0 +1,14 @@
+# An extra Deployment with two containers. Sorted by name, exporter is the
+# first container of the pod: without the annotation, kubectl picks it.
+extraDeployments:
+  worker:
+    defaultContainer: worker
+    containers:
+      exporter:
+        image:
+          repository: registry.k8s.io/pause
+          tag: "3.10.2"
+      worker:
+        image:
+          repository: registry.k8s.io/pause
+          tag: "3.10.2"

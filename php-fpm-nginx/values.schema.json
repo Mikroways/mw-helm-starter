@@ -396,6 +396,12 @@
       "title": "cronjobs",
       "type": "object"
     },
+    "defaultContainer": {
+      "default": "app",
+      "description": "Container that `kubectl logs`, `kubectl exec` and `kubectl attach` use when\nyou do not pass `-c`. The chart writes it in the\n`kubectl.kubernetes.io/default-container` annotation of the pod. It must be a\nkey of `containers`: when you rename the `app` container, change it too. Set\nit to \"\" to remove the annotation. The same annotation in `podAnnotations`\ntakes precedence, but the chart still checks this value: when you write the\nannotation with another container, set it to \"\".",
+      "title": "defaultContainer",
+      "type": "string"
+    },
     "extraDeployments": {
       "additionalProperties": {
         "properties": {
@@ -404,6 +410,9 @@
               "$ref": "#/properties/containers/properties/app"
             },
             "type": "object"
+          },
+          "defaultContainer": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -600,6 +609,7 @@
     },
     "podAnnotations": {
       "additionalProperties": true,
+      "description": "A `kubectl.kubernetes.io/default-container` annotation here takes precedence\nover `defaultContainer`, but the chart still checks `defaultContainer`. When\nyou write the annotation with another container, set `defaultContainer: \"\"`.",
       "required": [],
       "title": "podAnnotations",
       "type": "object"

@@ -1,0 +1,9 @@
+# The application container renamed from app to web. Helm removes a key of the
+# defaults when the values set it to null.
+containers:
+  app: null
+  web:
+    image:
+      repository: registry.k8s.io/pause
+      tag: "3.10.2"
+defaultContainer: web
