@@ -424,6 +424,13 @@ Default values are written using [helm-docs](https://github.com/norwoodj/helm-do
 * Lint charts using [helm chart testing](https://github.com/helm/chart-testing)
 * Unit test helm charts using [helm unittest plugin](https://github.com/helm-unittest/helm-unittest)
 
+`make lint` uses the `ct` binary, or the
+`quay.io/helmpack/chart-testing` image when `ct` is not installed. The CI uses
+the `ct` binary with Helm `v4.3.3`. The image brings its own Helm, which is
+Helm 3 (`v3.16.4` in `v3.15.0`): `make lint` with the image does not test the
+charts with Helm 4. To lint with Helm 4, install `ct` and run `make lint`
+again.
+
 # TODO
 
 * [ ] single container don't implement jobs nor cronjob templates. Single container was created with SPA applications in mind
