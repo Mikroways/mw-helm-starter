@@ -5,7 +5,8 @@
     "affinity": {
       "additionalProperties": true,
       "required": [],
-      "title": "affinity"
+      "title": "affinity",
+      "type": "object"
     },
     "autoscaling": {
       "additionalProperties": false,
@@ -38,13 +39,15 @@
           "additionalProperties": true,
           "description": "Key value pairs created using a ConfigMap and rendered as environment\nvariables inside container.Allows gotpl expressions, for example:\n`MY_AWSOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`",
           "required": [],
-          "title": "env"
+          "title": "env",
+          "type": "object"
         },
         "secretEnv": {
           "additionalProperties": true,
           "description": "Sensitive Key value pairs created using a Secret and rendered as\nenvironment variables inside container.Allows gotpl expressions, for\nexample: `MY_AWSOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`",
           "required": [],
-          "title": "secretEnv"
+          "title": "secretEnv",
+          "type": "object"
         }
       },
       "required": [],
@@ -55,7 +58,8 @@
       "additionalProperties": true,
       "description": "Key value pairs created as environtment of container pod. This key has a\nhigher precedense than `config.env` and `config.secretEnv`. It allows gotpl\nexpressions.",
       "required": [],
-      "title": "env"
+      "title": "env",
+      "type": "object"
     },
     "extraVolumeMounts": {
       "description": "Array of extra volume mounts to be added to the container. Each element can\nuse fields as explained by `kubectl explain pod.spec.containers[].volumeMounts`",
@@ -91,7 +95,8 @@
           "additionalProperties": true,
           "description": "key value pairs for HTTPRoute annotations",
           "required": [],
-          "title": "annotations"
+          "title": "annotations",
+          "type": "object"
         },
         "enabled": {
           "default": false,
@@ -111,7 +116,8 @@
           "additionalProperties": true,
           "description": "   - filters:\n     - type: RequestRedirect\n       requestRedirect:\n         scheme: https\n         statusCode: 301\nkey value pairs for HTTPRoute labels",
           "required": [],
-          "title": "labels"
+          "title": "labels",
+          "type": "object"
         },
         "parentRefs": {
           "description": "Array of objects, specifying `name:` and optionally `group:`, `kind:`,\n`namespace:`, `sectionName:` and `port:`, which are all strings except\nfor `port:` which is an integer",
@@ -130,12 +136,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "enabled",
-        "parentRefs",
-        "hostnames",
-        "rules"
-      ],
+      "required": [],
       "title": "httpRoute",
       "type": "object"
     },
@@ -161,11 +162,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "repository",
-        "pullPolicy",
-        "tag"
-      ],
+      "required": [],
       "title": "image",
       "type": "object"
     },
@@ -185,7 +182,8 @@
           "additionalProperties": true,
           "description": "key value pairs for ingress annotations",
           "required": [],
-          "title": "annotations"
+          "title": "annotations",
+          "type": "object"
         },
         "className": {
           "default": "",
@@ -216,12 +214,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "enabled",
-        "className",
-        "hosts",
-        "tls"
-      ],
+      "required": [],
       "title": "ingress",
       "type": "object"
     },
@@ -229,7 +222,8 @@
       "additionalProperties": true,
       "description": "Define a custom [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
       "required": [],
-      "title": "livenessProbe"
+      "title": "livenessProbe",
+      "type": "object"
     },
     "nameOverride": {
       "default": "",
@@ -240,7 +234,8 @@
     "nodeSelector": {
       "additionalProperties": true,
       "required": [],
-      "title": "nodeSelector"
+      "title": "nodeSelector",
+      "type": "object"
     },
     "persistence": {
       "additionalProperties": false,
@@ -262,7 +257,8 @@
           "additionalProperties": true,
           "description": "Annotations to be added to the PersistentVolumeClaim",
           "required": [],
-          "title": "annotations"
+          "title": "annotations",
+          "type": "object"
         },
         "enabled": {
           "default": false,
@@ -292,7 +288,8 @@
           "additionalProperties": true,
           "description": "represents the minimum and maximum resources the volume should have.",
           "required": [],
-          "title": "resources"
+          "title": "resources",
+          "type": "object"
         },
         "storageClassName": {
           "default": "",
@@ -301,21 +298,15 @@
           "type": "string"
         }
       },
-      "required": [
-        "enabled",
-        "accessModes",
-        "existingClaim",
-        "storageClassName",
-        "mountName",
-        "mountPath"
-      ],
+      "required": [],
       "title": "persistence",
       "type": "object"
     },
     "podAnnotations": {
       "additionalProperties": true,
       "required": [],
-      "title": "podAnnotations"
+      "title": "podAnnotations",
+      "type": "object"
     },
     "podSecurityContext": {
       "additionalProperties": true,
@@ -337,7 +328,8 @@
       "additionalProperties": true,
       "description": "Define a custom [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
       "required": [],
-      "title": "readinessProbe"
+      "title": "readinessProbe",
+      "type": "object"
     },
     "replicaCount": {
       "default": 1,
@@ -349,7 +341,8 @@
       "additionalProperties": true,
       "description": "Container resources. Empty on purpose: set the CPU and memory requests\nand the memory limit of the application, and write down where the values\ncome from. A CPU limit is optional: it throttles the container even when the\nnode has free CPU. A LimitRange in the namespace can set default values.",
       "required": [],
-      "title": "resources"
+      "title": "resources",
+      "type": "object"
     },
     "securityContext": {
       "additionalProperties": true,
@@ -382,10 +375,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "type",
-        "servicePort"
-      ],
+      "required": [],
       "title": "service",
       "type": "object"
     },
@@ -396,7 +386,8 @@
           "additionalProperties": true,
           "description": "Annotations to add to the service account",
           "required": [],
-          "title": "annotations"
+          "title": "annotations",
+          "type": "object"
         },
         "automount": {
           "default": false,
@@ -417,11 +408,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "create",
-        "name",
-        "automount"
-      ],
+      "required": [],
       "title": "serviceAccount",
       "type": "object"
     },
@@ -429,7 +416,8 @@
       "additionalProperties": true,
       "description": "Define a custom [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
       "required": [],
-      "title": "startupProbe"
+      "title": "startupProbe",
+      "type": "object"
     },
     "tmpVolume": {
       "additionalProperties": false,
@@ -438,7 +426,8 @@
           "additionalProperties": true,
           "description": "emptyDir fields, for example `sizeLimit` or `medium`",
           "required": [],
-          "title": "emptyDir"
+          "title": "emptyDir",
+          "type": "object"
         },
         "enabled": {
           "default": true,
@@ -447,9 +436,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "enabled"
-      ],
+      "required": [],
       "title": "tmpVolume",
       "type": "object"
     },
@@ -461,22 +448,6 @@
       "type": "array"
     }
   },
-  "required": [
-    "replicaCount",
-    "image",
-    "imagePullSecrets",
-    "nameOverride",
-    "fullnameOverride",
-    "serviceAccount",
-    "config",
-    "service",
-    "ingress",
-    "httpRoute",
-    "tolerations",
-    "tmpVolume",
-    "extraVolumes",
-    "extraVolumeMounts",
-    "persistence"
-  ],
+  "required": [],
   "type": "object"
 }

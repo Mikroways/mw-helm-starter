@@ -31,6 +31,7 @@ serviceAccount:
   # Specifies whether a service account should be created
   create: true
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # Annotations to add to the service account
@@ -43,6 +44,7 @@ serviceAccount:
   automount: false
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # --Key value pairs created as environtment of container pod. This key has a
@@ -63,6 +65,7 @@ ports:
     protocol: TCP
 config:
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # --Key value pairs created using a ConfigMap and rendered as environment
@@ -73,6 +76,7 @@ config:
     # MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
 
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # --Sensitive Key value pairs created using a Secret and rendered as
@@ -82,6 +86,7 @@ config:
     # MY_SECRET_ENV_VAR: "supersecret"
     # MY_SECRET_TPL_ENV_VAR: "{{ .Values.global.superSecret }}"
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # @ignored
@@ -146,6 +151,7 @@ ingress:
   # -- IngressClass name
   className: ""
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- key value pairs for ingress annotations
@@ -179,6 +185,7 @@ httpRoute:
   # -- Enable HTTPRoute or not
   enabled: false
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- key value pairs for HTTPRoute annotations
@@ -203,12 +210,14 @@ httpRoute:
       #          scheme: https
       #          statusCode: 301
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- key value pairs for HTTPRoute labels
   labels: {}
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # -- Define a custom [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -218,6 +227,7 @@ livenessProbe: {}
 #   port: http
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # -- Define a custom [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -227,6 +237,7 @@ readinessProbe: {}
 #   port: http
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # -- Define a custom [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -236,6 +247,7 @@ startupProbe: {}
 #   port: http
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # -- Container resources. Empty on purpose: set the CPU and memory requests
@@ -268,6 +280,7 @@ autoscaling:
   # targetMemoryUtilizationPercentage: 80
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # @ignored
@@ -277,6 +290,7 @@ nodeSelector: {}
 tolerations: []
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # @ignored
@@ -286,6 +300,7 @@ tmpVolume:
   # -- Mount an emptyDir on `/tmp`: the root filesystem is read-only
   enabled: true
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- emptyDir fields, for example `sizeLimit` or `medium`
@@ -310,6 +325,7 @@ persistence:
   accessModes:
     - ReadWriteOnce
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- Annotations to be added to the PersistentVolumeClaim
@@ -319,6 +335,7 @@ persistence:
   # -- Name of the StorageClass required by the claim.
   storageClassName: ""
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- represents the minimum and maximum resources the volume should have.

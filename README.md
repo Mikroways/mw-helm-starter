@@ -388,12 +388,17 @@ Use helm-schema `0.24.0`, the version of the CI, with the same flags:
 make schema
 
 # In a chart created from a starter
-helm-schema --append-newline --chart-search-root my-chart
+helm-schema --append-newline --skip-auto-generation required --chart-search-root my-chart
 ```
 
 `make schema` uses the `helm-schema` binary, or the
 `ghcr.io/dadav/helm-schema` image when the binary is not installed. With
 rootless podman, add `DOCKER_USER_FLAGS="--userns=keep-id --user $(id -u):$(id -g)"`.
+
+The schema does not set `required`: Helm validates the values after it merges
+them with the defaults, so a key is missing only when you set it to `null` to
+remove it. The image tags are strings: in `--set`, a tag with only digits is a
+number, so use `--set-string image.tag=...`.
 
 The CI runs `make schema-check`: it fails when a `values.schema.json` is
 missing or differs from the one that its `values.yaml` generates.
@@ -401,11 +406,13 @@ missing or differs from the one that its `values.yaml` generates.
 Annotate a key with `@schema` when the inferred schema is not correct:
 
 * A map that the user fills, like `env` or `annotations`:
-  `additionalProperties: true`.
+  `type: object` and `additionalProperties: true`. An annotation replaces the
+  inferred type: always write `type`.
 * A Kubernetes object that the chart copies as is, like `podSecurityContext` or
   a probe: `type: object`, `additionalProperties: true` and `properties: {}`.
   Kubernetes validates its fields.
-* A list with a default element, like `ports`: `items: {type: object}`.
+* A list with a default element, like `ports`: `type: array` and
+  `items: {type: object}`.
   Without it, the schema accepts only the fields of the default element.
 
 ## Helm docs

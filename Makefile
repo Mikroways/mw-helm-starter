@@ -15,7 +15,7 @@ HELM_SCHEMA := helm-schema
 endif
 
 # Keep the same flags in schema and schema-check: --check compares byte for byte.
-HELM_SCHEMA_FLAGS := --append-newline
+HELM_SCHEMA_FLAGS := --append-newline --skip-auto-generation required
 
 .PHONY: lint unit-test schema schema-check
 

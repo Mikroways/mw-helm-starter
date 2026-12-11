@@ -5,7 +5,8 @@
     "affinity": {
       "additionalProperties": true,
       "required": [],
-      "title": "affinity"
+      "title": "affinity",
+      "type": "object"
     },
     "autoscaling": {
       "additionalProperties": false,
@@ -37,13 +38,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "enabled",
-        "minReplicas",
-        "maxReplicas",
-        "targetCPUUtilizationPercentage",
-        "targetMemoryUtilizationPercentage"
-      ],
+      "required": [],
       "title": "autoscaling",
       "type": "object"
     },
@@ -56,7 +51,7 @@
     },
     "containers": {
       "additionalProperties": {
-        "type": "object"
+        "$ref": "#/properties/containers/properties/app"
       },
       "properties": {
         "app": {
@@ -68,16 +63,16 @@
               "items": {
                 "type": "string"
               },
-              "required": [],
-              "title": "args"
+              "title": "args",
+              "type": "array"
             },
             "command": {
               "description": "Command to override the container ENTRYPOINT. Each element is a\nstring, as explained by `kubectl explain pod.spec.containers[].command`",
               "items": {
                 "type": "string"
               },
-              "required": [],
-              "title": "command"
+              "title": "command",
+              "type": "array"
             },
             "config": {
               "additionalProperties": false,
@@ -87,25 +82,29 @@
                   "additionalProperties": true,
                   "description": "Key value pairs created using a ConfigMap and rendered as environment\nvariables inside container. Allows gotpl expressions, for example:\n`MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
                   "required": [],
-                  "title": "env"
+                  "title": "env",
+                  "type": "object"
                 },
                 "envAnnotations": {
                   "additionalProperties": true,
                   "description": "Configmap annotations. Useful for helm hooks / ArgoCD waves",
                   "required": [],
-                  "title": "envAnnotations"
+                  "title": "envAnnotations",
+                  "type": "object"
                 },
                 "secretEnv": {
                   "additionalProperties": true,
                   "description": "Sensitive Key value pairs created using a Secret and rendered as\nenvironment variables inside container. Allows gotpl expressions, for\nexample: `MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
                   "required": [],
-                  "title": "secretEnv"
+                  "title": "secretEnv",
+                  "type": "object"
                 },
                 "secretEnvAnnotations": {
                   "additionalProperties": true,
                   "description": "Secret annotations. Useful for helm hooks / ArgoCD waves",
                   "required": [],
-                  "title": "secretEnvAnnotations"
+                  "title": "secretEnvAnnotations",
+                  "type": "object"
                 }
               },
               "required": [],
@@ -116,7 +115,8 @@
               "additionalProperties": true,
               "description": "Key value pairs created as environment of container pod. This key has a\nhigher precedence than `config.env` and `config.secretEnv`. It allows gotpl\nexpressions.",
               "required": [],
-              "title": "env"
+              "title": "env",
+              "type": "object"
             },
             "extraEnvFrom": {
               "default": "",
@@ -154,11 +154,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "repository",
-                "pullPolicy",
-                "tag"
-              ],
+              "required": [],
               "title": "image",
               "type": "object"
             },
@@ -173,12 +169,14 @@
               "additionalProperties": true,
               "description": "Enable persistence using a PersistentVolumeClaims. Dictionary keys are\nused as volume names, and values is the configuration of each volume.",
               "required": [],
-              "title": "persistence"
+              "title": "persistence",
+              "type": "object"
             },
             "ports": {
               "description": "Array of container ports. Each element can use fields as explained by\n`kubectl explain pod.spec.containers[].ports`",
               "items": {
-                "required": []
+                "required": [],
+                "type": "object"
               },
               "title": "ports",
               "type": "array"
@@ -194,13 +192,15 @@
               "additionalProperties": true,
               "description": "Container resources. Empty on purpose: set the CPU and memory requests\nand the memory limit of the application, and write down where the values\ncome from. A CPU limit is optional: it throttles the container even when\nthe node has free CPU. A LimitRange in the namespace can set default\nvalues.",
               "required": [],
-              "title": "resources"
+              "title": "resources",
+              "type": "object"
             },
             "securityContext": {
               "additionalProperties": true,
               "description": "Overrides the first-level keys of `containerSecurityContext`, for\nexample `readOnlyRootFilesystem: false`. A nested key, like\n`capabilities`, replaces the default as a whole.",
               "required": [],
-              "title": "securityContext"
+              "title": "securityContext",
+              "type": "object"
             },
             "startupProbe": {
               "additionalProperties": true,
@@ -210,13 +210,7 @@
               "type": "object"
             }
           },
-          "required": [
-            "image",
-            "config",
-            "extraEnvFrom",
-            "ports",
-            "extraVolumeMounts"
-          ],
+          "required": [],
           "title": "app",
           "type": "object"
         },
@@ -229,16 +223,16 @@
               "items": {
                 "type": "string"
               },
-              "required": [],
-              "title": "args"
+              "title": "args",
+              "type": "array"
             },
             "command": {
               "description": "Command to override the container ENTRYPOINT. Each element is a\nstring, as explained by `kubectl explain pod.spec.containers[].command`",
               "items": {
                 "type": "string"
               },
-              "required": [],
-              "title": "command"
+              "title": "command",
+              "type": "array"
             },
             "config": {
               "additionalProperties": false,
@@ -248,25 +242,29 @@
                   "additionalProperties": true,
                   "description": "Key value pairs created using a ConfigMap and rendered as environment\nvariables inside container. Allows gotpl expressions, for example:\n`MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
                   "required": [],
-                  "title": "env"
+                  "title": "env",
+                  "type": "object"
                 },
                 "envAnnotations": {
                   "additionalProperties": true,
                   "description": "Configmap annotations. Useful for helm hooks / ArgoCD waves",
                   "required": [],
-                  "title": "envAnnotations"
+                  "title": "envAnnotations",
+                  "type": "object"
                 },
                 "secretEnv": {
                   "additionalProperties": true,
                   "description": "Sensitive Key value pairs created using a Secret and rendered as\nenvironment variables inside container. Allows gotpl expressions, for\nexample: `MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
                   "required": [],
-                  "title": "secretEnv"
+                  "title": "secretEnv",
+                  "type": "object"
                 },
                 "secretEnvAnnotations": {
                   "additionalProperties": true,
                   "description": "Secret annotations. Useful for helm hooks / ArgoCD waves",
                   "required": [],
-                  "title": "secretEnvAnnotations"
+                  "title": "secretEnvAnnotations",
+                  "type": "object"
                 }
               },
               "required": [],
@@ -277,7 +275,8 @@
               "additionalProperties": true,
               "description": "Key value pairs created as environment of container pod. This key has a\nhigher precedence than `config.env` and `config.secretEnv`. It allows gotpl\nexpressions.",
               "required": [],
-              "title": "env"
+              "title": "env",
+              "type": "object"
             },
             "extraEnvFrom": {
               "default": "",
@@ -315,11 +314,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "repository",
-                "pullPolicy",
-                "tag"
-              ],
+              "required": [],
               "title": "image",
               "type": "object"
             },
@@ -334,7 +329,8 @@
               "additionalProperties": true,
               "description": "Enable persistence using a PersistentVolumeClaims. Dictionary keys are\nused as volume names, and values is the configuration of each volume.",
               "required": [],
-              "title": "persistence"
+              "title": "persistence",
+              "type": "object"
             },
             "ports": {
               "description": "Array of container ports. Each element can use fields as explained by\n`kubectl explain pod.spec.containers[].ports`",
@@ -356,13 +352,15 @@
               "additionalProperties": true,
               "description": "Container resources of the nginx sidecar. Empty on purpose: its CPU\nand memory depend on the traffic of the application. Set the CPU and\nmemory requests and the memory limit. A CPU limit is optional. If you set\none, set `worker_processes` in the nginx configuration to match it: with\n`auto`, nginx starts one worker per CPU of the node, not of the limit, and\nthe limit slows down every request of the pod. A LimitRange in the\nnamespace can set default values.",
               "required": [],
-              "title": "resources"
+              "title": "resources",
+              "type": "object"
             },
             "securityContext": {
               "additionalProperties": true,
               "description": "Overrides the first-level keys of `containerSecurityContext`, for\nexample `readOnlyRootFilesystem: false`. A nested key, like\n`capabilities`, replaces the default as a whole.",
               "required": [],
-              "title": "securityContext"
+              "title": "securityContext",
+              "type": "object"
             },
             "startupProbe": {
               "additionalProperties": true,
@@ -372,20 +370,12 @@
               "type": "object"
             }
           },
-          "required": [
-            "image",
-            "config",
-            "extraEnvFrom",
-            "extraVolumeMounts"
-          ],
+          "required": [],
           "title": "nginx",
           "type": "object"
         }
       },
-      "required": [
-        "app",
-        "nginx"
-      ],
+      "required": [],
       "title": "containers",
       "type": "object"
     },
@@ -393,13 +383,15 @@
       "additionalProperties": true,
       "description": "Dictionary of cronjobs. Key is the cronjob name and value repeats a\ndeployment podTemplate adding custom cronjob fields.",
       "required": [],
-      "title": "cronjobs"
+      "title": "cronjobs",
+      "type": "object"
     },
     "extraDeployments": {
       "additionalProperties": true,
       "description": "Dictionary of extra deployments. Key is the deployment name and value\nrepeats a deployment podTemplate adding custom deployments fields. Please see values.yaml for commented examples.",
       "required": [],
-      "title": "extraDeployments"
+      "title": "extraDeployments",
+      "type": "object"
     },
     "extraVolumes": {
       "description": "Array of extra volumes to be added to the pod. Each element can use fields\nas explained by `kubectl explain pod.spec.volumes`",
@@ -427,7 +419,8 @@
           "additionalProperties": true,
           "description": "key value pairs for HTTPRoute annotations",
           "required": [],
-          "title": "annotations"
+          "title": "annotations",
+          "type": "object"
         },
         "enabled": {
           "default": false,
@@ -447,7 +440,8 @@
           "additionalProperties": true,
           "description": "key value pairs for HTTPRoute labels",
           "required": [],
-          "title": "labels"
+          "title": "labels",
+          "type": "object"
         },
         "parentRefs": {
           "description": "Array of objects, specifying `name:` and optionally `group:`, `kind:`,\n`namespace:`, `sectionName:` and `port:`, which are all strings except\nfor `port:` which is an integer",
@@ -467,11 +461,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "enabled",
-        "parentRefs",
-        "hostnames"
-      ],
+      "required": [],
       "title": "httpRoute",
       "type": "object"
     },
@@ -497,11 +487,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "pullPolicy",
-        "repository",
-        "tag"
-      ],
+      "required": [],
       "title": "image",
       "type": "object"
     },
@@ -520,7 +506,8 @@
           "additionalProperties": true,
           "description": "key value pairs for ingress annotations",
           "required": [],
-          "title": "annotations"
+          "title": "annotations",
+          "type": "object"
         },
         "className": {
           "default": "",
@@ -551,12 +538,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "enabled",
-        "className",
-        "hosts",
-        "tls"
-      ],
+      "required": [],
       "title": "ingress",
       "type": "object"
     },
@@ -572,7 +554,8 @@
       "additionalProperties": true,
       "description": "Dictionary of jobs. Key is the job name and value repeats a deployment\npodTemplate adding custom job fields.",
       "required": [],
-      "title": "jobs"
+      "title": "jobs",
+      "type": "object"
     },
     "nameOverride": {
       "default": "",
@@ -582,12 +565,14 @@
     "nodeSelector": {
       "additionalProperties": true,
       "required": [],
-      "title": "nodeSelector"
+      "title": "nodeSelector",
+      "type": "object"
     },
     "podAnnotations": {
       "additionalProperties": true,
       "required": [],
-      "title": "podAnnotations"
+      "title": "podAnnotations",
+      "type": "object"
     },
     "podSecurityContext": {
       "additionalProperties": true,
@@ -626,11 +611,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "type",
-        "servicePort",
-        "ports"
-      ],
+      "required": [],
       "title": "service",
       "type": "object"
     },
@@ -641,7 +622,8 @@
           "additionalProperties": true,
           "description": "Annotations to add to the service account",
           "required": [],
-          "title": "annotations"
+          "title": "annotations",
+          "type": "object"
         },
         "automount": {
           "default": false,
@@ -662,11 +644,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "create",
-        "name",
-        "automount"
-      ],
+      "required": [],
       "title": "serviceAccount",
       "type": "object"
     },
@@ -677,7 +655,8 @@
           "additionalProperties": true,
           "description": "emptyDir fields, for example `sizeLimit` or `medium`",
           "required": [],
-          "title": "emptyDir"
+          "title": "emptyDir",
+          "type": "object"
         },
         "enabled": {
           "default": true,
@@ -686,9 +665,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "enabled"
-      ],
+      "required": [],
       "title": "tmpVolume",
       "type": "object"
     },
@@ -700,21 +677,6 @@
       "type": "array"
     }
   },
-  "required": [
-    "replicaCount",
-    "image",
-    "initContainers",
-    "imagePullSecrets",
-    "nameOverride",
-    "fullnameOverride",
-    "serviceAccount",
-    "tmpVolume",
-    "service",
-    "ingress",
-    "httpRoute",
-    "autoscaling",
-    "tolerations",
-    "extraVolumes"
-  ],
+  "required": [],
   "type": "object"
 }
