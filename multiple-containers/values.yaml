@@ -637,7 +637,13 @@ extraVolumes: []
 
 # @schema
 # type: object
-# additionalProperties: true
+# additionalProperties:
+#   type: object
+#   properties:
+#     containers:
+#       type: object
+#       additionalProperties:
+#         $ref: "#/properties/containers/properties/app"
 # @schema
 # -- Dictionary of jobs. Key is the job name and value repeats a deployment
 # podTemplate adding custom job fields.
@@ -646,6 +652,7 @@ jobs: {}
   # ## -- Database migrations job example
   # db-migrations:
   #   # @schema
+  #   # type: object
   #   # additionalProperties: true
   #   # @schema
   #   # -- Job annotations
@@ -655,11 +662,14 @@ jobs: {}
   #   restartPolicy: Never
 
   #   # @schema
-  #   # additionalProperties: true
+  #   # type: object
+  #   # additionalProperties:
+  #   #   $ref: "#/properties/containers/properties/app"
   #   # @schema
   #   containers:
   #     migrate:
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Dictionary allows to define repository, tag and imagePullPolicy. If
@@ -677,11 +687,13 @@ jobs: {}
   #         - --force
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       resources: {}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       env: {}
@@ -700,19 +712,27 @@ jobs: {}
   #       extraVolumeMounts: []
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       securityContext: {}
 
 # @schema
 # type: object
-# additionalProperties: true
+# additionalProperties:
+#   type: object
+#   properties:
+#     containers:
+#       type: object
+#       additionalProperties:
+#         $ref: "#/properties/containers/properties/app"
 # @schema
 # -- Dictionary of extra deployments. Key is the deployment name and value
 # repeats a deployment podTemplate adding custom deployments fields. Please see values.yaml for commented examples.
 # @default -- See values.yaml for examples
 extraDeployments: {}
   # # @schema
+  # # type: object
   # # additionalProperties: true
   # # @schema
   # # -- Queue worker deployment
@@ -720,6 +740,7 @@ extraDeployments: {}
   #   containers:
   #     queue:
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Dictionary allows to define repository, tag and imagePullPolicy. If
@@ -733,11 +754,13 @@ extraDeployments: {}
   #         - --tries=3
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       resources: {}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       env: {}
@@ -754,6 +777,7 @@ extraDeployments: {}
   #           {{- end }}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       persistence: {}
@@ -761,11 +785,13 @@ extraDeployments: {}
   #       extraVolumeMounts: []
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       securityContext: {}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Define a custom
@@ -780,6 +806,7 @@ extraDeployments: {}
   #         periodSeconds: 10
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Define a custom
@@ -794,6 +821,7 @@ extraDeployments: {}
   #         periodSeconds: 10
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Define a custom
@@ -802,7 +830,13 @@ extraDeployments: {}
 
 # @schema
 # type: object
-# additionalProperties: true
+# additionalProperties:
+#   type: object
+#   properties:
+#     containers:
+#       type: object
+#       additionalProperties:
+#         $ref: "#/properties/containers/properties/app"
 # @schema
 # -- Dictionary of cronjobs. Key is the cronjob name and value repeats a
 # deployment podTemplate adding custom cronjob fields.

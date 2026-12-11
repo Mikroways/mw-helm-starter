@@ -380,14 +380,34 @@
       "type": "object"
     },
     "cronjobs": {
-      "additionalProperties": true,
+      "additionalProperties": {
+        "properties": {
+          "containers": {
+            "additionalProperties": {
+              "$ref": "#/properties/containers/properties/app"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "description": "Dictionary of cronjobs. Key is the cronjob name and value repeats a\ndeployment podTemplate adding custom cronjob fields.",
       "required": [],
       "title": "cronjobs",
       "type": "object"
     },
     "extraDeployments": {
-      "additionalProperties": true,
+      "additionalProperties": {
+        "properties": {
+          "containers": {
+            "additionalProperties": {
+              "$ref": "#/properties/containers/properties/app"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "description": "Dictionary of extra deployments. Key is the deployment name and value\nrepeats a deployment podTemplate adding custom deployments fields. Please see values.yaml for commented examples.",
       "required": [],
       "title": "extraDeployments",
@@ -551,7 +571,17 @@
       "type": "array"
     },
     "jobs": {
-      "additionalProperties": true,
+      "additionalProperties": {
+        "properties": {
+          "containers": {
+            "additionalProperties": {
+              "$ref": "#/properties/containers/properties/app"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "description": "Dictionary of jobs. Key is the job name and value repeats a deployment\npodTemplate adding custom job fields.",
       "required": [],
       "title": "jobs",

@@ -414,6 +414,11 @@ Annotate a key with `@schema` when the inferred schema is not correct:
 * A list with a default element, like `ports`: `type: array` and
   `items: {type: object}`.
   Without it, the schema accepts only the fields of the default element.
+* A container that the chart adds with the same fields as `app`: in
+  `multiple-containers` and `php-fpm-nginx`, the extra containers of
+  `containers`, `jobs`, `cronjobs` and `extraDeployments` use
+  `$ref: "#/properties/containers/properties/app"`. They are rendered with the
+  same template, so they have the same fields and the same types.
 
 ## Helm docs
 
