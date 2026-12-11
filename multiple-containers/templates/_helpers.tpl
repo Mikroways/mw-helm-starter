@@ -138,6 +138,23 @@ not expose and traffic never arrives.
 {{- end -}}
 
 {{/*
+Container that kubectl logs, exec and attach use without -c: the value of the
+kubectl.kubernetes.io/default-container annotation of the pod. It must be one
+of .Values.containers: otherwise the annotation names a container that does
+not exist, for example after a rename of app. Empty when defaultContainer is
+empty.
+*/}}
+{{- define "<CHARTNAME>.defaultContainer" -}}
+{{- with .Values.defaultContainer -}}
+{{- $containers := default dict $.Values.containers -}}
+{{- if not (hasKey $containers .) -}}
+{{- fail (printf "defaultContainer %q must be one of the containers (%s)" . (join ", " (keys $containers | sortAlpha))) -}}
+{{- end -}}
+{{- . -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 ConfigMaps and Secrets are named after the container only, so containers with
 the same name in .Values.containers, jobs, cronjobs and extraDeployments share
 them. Fail when two of them define different config.env or config.secretEnv:

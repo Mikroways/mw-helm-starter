@@ -422,6 +422,14 @@ containers:
     #   path: /
     #   port: http
 
+# -- Container that `kubectl logs`, `kubectl exec` and `kubectl attach` use when
+# you do not pass `-c`. The chart writes it in the
+# `kubectl.kubernetes.io/default-container` annotation of the pod. It must be a
+# key of `containers`: when you rename the `app` container, change it too. Set
+# it to "" to remove the annotation. The same annotation in `podAnnotations`
+# takes precedence.
+defaultContainer: app
+
 # -- Array of objects, each one having key `name:` and value is a secretName.
 # Allows gotpl expressions
 imagePullSecrets: []

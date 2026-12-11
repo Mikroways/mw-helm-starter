@@ -396,6 +396,12 @@
       "title": "cronjobs",
       "type": "object"
     },
+    "defaultContainer": {
+      "default": "app",
+      "description": "Container that `kubectl logs`, `kubectl exec` and `kubectl attach` use when\nyou do not pass `-c`. The chart writes it in the\n`kubectl.kubernetes.io/default-container` annotation of the pod. It must be a\nkey of `containers`: when you rename the `app` container, change it too. Set\nit to \"\" to remove the annotation. The same annotation in `podAnnotations`\ntakes precedence.",
+      "title": "defaultContainer",
+      "type": "string"
+    },
     "extraDeployments": {
       "additionalProperties": {
         "properties": {

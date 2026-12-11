@@ -69,6 +69,10 @@ managing container environment variables and persistence:
 * `jobs`: add same logic for main chart but for specific jobs. It allows to define diferent jobs using a dictionary where key will be used as job name. It also can be used to specify custom annotations to be used for example as helm hooks / argo waves.
 * `cronjobs`: same as jobs.
 * `extraDeployments`: same as jobs.
+* `defaultContainer`: the container that `kubectl logs`, `kubectl exec` and
+  `kubectl attach` use without `-c`, in the
+  `kubectl.kubernetes.io/default-container` annotation of the pod. The default
+  is `app`, also in `php-fpm-nginx`. When you rename `app`, change it too.
 
 ConfigMaps and Secrets for `config.env` and `config.secretEnv` are named after
 the container, so containers with the same name in `containers`, `jobs`,
@@ -422,7 +426,9 @@ Annotate a key with `@schema` when the inferred schema is not correct:
   rename the `app` container, change the `$ref` of `containers`, `jobs`,
   `cronjobs` and `extraDeployments` too, and the one of the commented `jobs`
   example in `values.yaml`. Otherwise helm-schema fails with
-  `json-pointer ... /containers/properties/app not found`.
+  `json-pointer ... /containers/properties/app not found`. Change
+  `defaultContainer` too: otherwise the chart fails with
+  `defaultContainer "app" must be one of the containers`.
 
 ## Helm docs
 
