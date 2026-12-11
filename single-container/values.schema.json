@@ -25,7 +25,12 @@
           "type": "integer"
         },
         "targetMemoryUtilizationPercentage": {
-          "type": "integer"
+          "description": "Not set by default. null removes it when another values file sets it",
+          "required": [],
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       },
       "required": [],

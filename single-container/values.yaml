@@ -269,7 +269,8 @@ resources: {}
 #   targetCPUUtilizationPercentage:
 #     type: integer
 #   targetMemoryUtilizationPercentage:
-#     type: integer
+#     type: [integer, "null"]
+#     description: Not set by default. null removes it when another values file sets it
 # @schema
 autoscaling:
   # -- Manage if HPA will be used for autoscaling
