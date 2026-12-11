@@ -418,7 +418,10 @@ Annotate a key with `@schema` when the inferred schema is not correct:
   `multiple-containers` and `php-fpm-nginx`, the extra containers of
   `containers`, `jobs`, `cronjobs` and `extraDeployments` use
   `$ref: "#/properties/containers/properties/app"`. They are rendered with the
-  same template, so they have the same fields and the same types.
+  same template, so they have the same fields and the same types. If you
+  rename the `app` container, change the `$ref` of `containers`, `jobs`,
+  `cronjobs` and `extraDeployments` too. Otherwise helm-schema fails with
+  `json-pointer ... /containers/properties/app not found`.
 
 ## Helm docs
 
