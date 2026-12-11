@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [ main ]
 
+env:
+  HELM_VERSION: v4.3.3
+  CT_VERSION: v3.15.0
+  HELM_UNITTEST_VERSION: v1.3.0
+  # Keep it equal to HELM_SCHEMA_VERSION in the Makefile.
+  HELM_SCHEMA_VERSION: 0.24.0
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -18,16 +25,32 @@ jobs:
       - name: Set up Helm
         uses: azure/setup-helm@v4
         with:
-          version: v3.14.0
-
+          version: ${{ env.HELM_VERSION }}
 
       - name: Set up Chart Testing
-        uses: helm/chart-testing-action@v2.6.1
+        uses: helm/chart-testing-action@v2.9.0
+        with:
+          version: ${{ env.CT_VERSION }}
+
+      - name: Set up helm-schema
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="helm-schema_${HELM_SCHEMA_VERSION}_Linux_x86_64.tar.gz"
+          gh release download "${HELM_SCHEMA_VERSION}" --repo dadav/helm-schema \
+            --pattern "${archive}" --pattern checksums.txt --dir /tmp/helm-schema
+          (cd /tmp/helm-schema && sha256sum --check --ignore-missing checksums.txt)
+          tar -xzf "/tmp/helm-schema/${archive}" -C /tmp/helm-schema helm-schema
+          sudo install /tmp/helm-schema/helm-schema /usr/local/bin/helm-schema
+
+      - name: Check that values.schema.json matches values.yaml
+        run: make schema-check
 
       - name: Set up Chart UnitTesting
-        uses:  d3adb5/helm-unittest-action@v2
+        uses: d3adb5/helm-unittest-action@v2
         with:
-          unittest-version: 1.0.3
+          helm-version: ${{ env.HELM_VERSION }}
+          unittest-version: ${{ env.HELM_UNITTEST_VERSION }}
 
       - name: Run linter
         run: make lint
