@@ -30,6 +30,11 @@ initContainers: []
   #       value: myservice
   #   command: ['sh', '-c', 'echo Initializing $SERVICE']
 
+# @schema
+# type: object
+# additionalProperties:
+#   type: object
+# @schema
 containers:
   # -- FPM container configuration. Key will be used as name of containers and
   # other resources like configmaps, secrets or persistentVolumes. In this case
@@ -43,6 +48,22 @@ containers:
       pullPolicy: IfNotPresent
       # -- Overrides the image tag whose default is main image:tag or chart appVersion.
       tag: ""
+
+    # @schema
+    # items:
+    #   type: string
+    # @schema
+    # -- Command to override the container ENTRYPOINT. Each element is a
+    # string, as explained by `kubectl explain pod.spec.containers[].command`
+    command: []
+
+    # @schema
+    # items:
+    #   type: string
+    # @schema
+    # -- Arguments passed to the command or to the default ENTRYPOINT. Each
+    # element is a string, as explained by `kubectl explain pod.spec.containers[].args`
+    args: []
 
     # @schema
     # additionalProperties: true
@@ -154,7 +175,9 @@ containers:
     securityContext: {}
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -169,7 +192,9 @@ containers:
       periodSeconds: 10
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -184,7 +209,9 @@ containers:
       periodSeconds: 5
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -203,6 +230,22 @@ containers:
       # -- Overrides the image tag whose default is the main image tag or chart
       # appVersion. Set it for third party images: their tag is not the appVersion.
       tag: "1.30.6-alpine"
+
+    # @schema
+    # items:
+    #   type: string
+    # @schema
+    # -- Command to override the container ENTRYPOINT. Each element is a
+    # string, as explained by `kubectl explain pod.spec.containers[].command`
+    command: []
+
+    # @schema
+    # items:
+    #   type: string
+    # @schema
+    # -- Arguments passed to the command or to the default ENTRYPOINT. Each
+    # element is a string, as explained by `kubectl explain pod.spec.containers[].args`
+    args: []
 
     # @schema
     # additionalProperties: true
@@ -269,6 +312,11 @@ containers:
       # - secretRef:
       #     name: "{{ .Values.global.extraSecret }}"
 
+    # @schema
+    # type: array
+    # items:
+    #   type: object
+    # @schema
     # -- Array of container ports. Each element can use fields as explained by
     # `kubectl explain pod.spec.containers[].ports`
     ports:
@@ -314,7 +362,9 @@ containers:
     securityContext: {}
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -326,7 +376,9 @@ containers:
         port: http
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -338,7 +390,9 @@ containers:
         port: http
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -381,7 +435,9 @@ serviceAccount:
 podAnnotations: {}
 
 # @schema
+# type: object
 # additionalProperties: true
+# properties: {}
 # @schema
 # -- Pod securityContext of the Deployment, jobs, cronjobs and extraDeployments.
 # The defaults meet the PodSecurity `restricted` profile. The images must run as
@@ -393,7 +449,9 @@ podSecurityContext:
   # fsGroup: 2000
 
 # @schema
+# type: object
 # additionalProperties: true
+# properties: {}
 # @schema
 # -- Default securityContext of every container, initContainers included. The
 # `securityContext` of a container overrides its first-level keys: a nested key,
@@ -494,6 +552,11 @@ httpRoute:
       #    - "{{ .Values.global.ingress.host }}"
       #    - chart-example.local
 
+  # @schema
+  # type: array
+  # items:
+  #   type: object
+  # @schema
   # -- Array of objects, specifying `matches:` and `filters:`. Each one is an
   # array of objects.
   rules:
@@ -521,12 +584,18 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
 
+# @schema
+# additionalProperties: true
+# @schema
 # @ignored
 nodeSelector: {}
 
 # @ignored
 tolerations: []
 
+# @schema
+# additionalProperties: true
+# @schema
 # @ignored
 affinity: {}
 

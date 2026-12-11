@@ -1,0 +1,720 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "affinity": {
+      "additionalProperties": true,
+      "required": [],
+      "title": "affinity"
+    },
+    "autoscaling": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Manage if HPA will be used for autoscaling",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "maxReplicas": {
+          "default": 100,
+          "title": "maxReplicas",
+          "type": "integer"
+        },
+        "minReplicas": {
+          "default": 1,
+          "title": "minReplicas",
+          "type": "integer"
+        },
+        "targetCPUUtilizationPercentage": {
+          "default": 80,
+          "title": "targetCPUUtilizationPercentage",
+          "type": "integer"
+        },
+        "targetMemoryUtilizationPercentage": {
+          "default": 80,
+          "title": "targetMemoryUtilizationPercentage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "enabled",
+        "minReplicas",
+        "maxReplicas",
+        "targetCPUUtilizationPercentage",
+        "targetMemoryUtilizationPercentage"
+      ],
+      "title": "autoscaling",
+      "type": "object"
+    },
+    "containerSecurityContext": {
+      "additionalProperties": true,
+      "description": "Default securityContext of every container, initContainers included. The\n`securityContext` of a container overrides its first-level keys: a nested key,\nlike `capabilities`, replaces the default as a whole. The defaults meet\nthe PodSecurity `restricted` profile. The root filesystem is read-only: the\ncontainers can write only to `/tmp` (see `tmpVolume`) and to their volumes.",
+      "required": [],
+      "title": "containerSecurityContext",
+      "type": "object"
+    },
+    "containers": {
+      "additionalProperties": {
+        "type": "object"
+      },
+      "properties": {
+        "app": {
+          "additionalProperties": false,
+          "description": "Key will be used as name of containers and other resources like\nconfigmaps, secrets or persistentVolumes. In this case **app** is used",
+          "properties": {
+            "args": {
+              "description": "Arguments passed to the command or to the default ENTRYPOINT. Each\nelement is a string, as explained by `kubectl explain pod.spec.containers[].args`",
+              "items": {
+                "type": "string"
+              },
+              "required": [],
+              "title": "args"
+            },
+            "command": {
+              "description": "Command to override the container ENTRYPOINT. Each element is a\nstring, as explained by `kubectl explain pod.spec.containers[].command`",
+              "items": {
+                "type": "string"
+              },
+              "required": [],
+              "title": "command"
+            },
+            "config": {
+              "additionalProperties": false,
+              "description": "Container configuration using Configmap and / or Secret",
+              "properties": {
+                "env": {
+                  "additionalProperties": true,
+                  "description": "Key value pairs created using a ConfigMap and rendered as environment\nvariables inside container. Allows gotpl expressions, for example:\n`MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
+                  "required": [],
+                  "title": "env"
+                },
+                "envAnnotations": {
+                  "additionalProperties": true,
+                  "description": "Configmap annotations. Useful for helm hooks / ArgoCD waves",
+                  "required": [],
+                  "title": "envAnnotations"
+                },
+                "secretEnv": {
+                  "additionalProperties": true,
+                  "description": "Sensitive Key value pairs created using a Secret and rendered as\nenvironment variables inside container. Allows gotpl expressions, for\nexample: `MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
+                  "required": [],
+                  "title": "secretEnv"
+                },
+                "secretEnvAnnotations": {
+                  "additionalProperties": true,
+                  "description": "Secret annotations. Useful for helm hooks / ArgoCD waves",
+                  "required": [],
+                  "title": "secretEnvAnnotations"
+                }
+              },
+              "required": [],
+              "title": "config",
+              "type": "object"
+            },
+            "env": {
+              "additionalProperties": true,
+              "description": "Key value pairs created as environment of container pod. This key has a\nhigher precedence than `config.env` and `config.secretEnv`. It allows gotpl\nexpressions.",
+              "required": [],
+              "title": "env"
+            },
+            "extraEnvFrom": {
+              "default": "",
+              "description": "String with a YAML list of extra sources of environment variables, as\nexplained by `kubectl explain pod.spec.containers.envFrom`. It is rendered\nwith tpl, so it allows gotpl expressions. See the jobs example below.",
+              "title": "extraEnvFrom",
+              "type": "string"
+            },
+            "extraVolumeMounts": {
+              "description": "Array of extra volume mounts to be added to the container. Each element can use\nfields as explained by `kubectl explain pod.spec.containers[].volumeMounts`",
+              "items": {
+                "required": []
+              },
+              "title": "extraVolumeMounts",
+              "type": "array"
+            },
+            "image": {
+              "additionalProperties": false,
+              "properties": {
+                "pullPolicy": {
+                  "default": "IfNotPresent",
+                  "description": "Image pullPolicy",
+                  "title": "pullPolicy",
+                  "type": "string"
+                },
+                "repository": {
+                  "default": "",
+                  "description": "Image to use for deploying. Use main image.repository when not set",
+                  "title": "repository",
+                  "type": "string"
+                },
+                "tag": {
+                  "default": "",
+                  "description": "Overrides the image tag whose default is main image:tag or chart appVersion.\nThe main image.tag is the tag of the example image: when you set\n`repository` here, set the tag too, or set the main image.tag to \"\".",
+                  "title": "tag",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "repository",
+                "pullPolicy",
+                "tag"
+              ],
+              "title": "image",
+              "type": "object"
+            },
+            "livenessProbe": {
+              "additionalProperties": true,
+              "description": "Define a custom\n[livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
+              "required": [],
+              "title": "livenessProbe",
+              "type": "object"
+            },
+            "persistence": {
+              "additionalProperties": true,
+              "description": "Enable persistence using a PersistentVolumeClaims. Dictionary keys are\nused as volume names, and values is the configuration of each volume.",
+              "required": [],
+              "title": "persistence"
+            },
+            "ports": {
+              "description": "Array of container ports. Each element can use fields as explained by\n`kubectl explain pod.spec.containers[].ports`",
+              "items": {
+                "required": []
+              },
+              "title": "ports",
+              "type": "array"
+            },
+            "readinessProbe": {
+              "additionalProperties": true,
+              "description": "Define a custom\n[readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
+              "required": [],
+              "title": "readinessProbe",
+              "type": "object"
+            },
+            "resources": {
+              "additionalProperties": true,
+              "description": "Container resources. Empty on purpose: set the CPU and memory requests\nand the memory limit of the application, and write down where the values\ncome from. A CPU limit is optional: it throttles the container even when\nthe node has free CPU. A LimitRange in the namespace can set default\nvalues.",
+              "required": [],
+              "title": "resources"
+            },
+            "securityContext": {
+              "additionalProperties": true,
+              "description": "Overrides the first-level keys of `containerSecurityContext`, for\nexample `readOnlyRootFilesystem: false`. A nested key, like\n`capabilities`, replaces the default as a whole.",
+              "required": [],
+              "title": "securityContext"
+            },
+            "startupProbe": {
+              "additionalProperties": true,
+              "description": "Define a custom\n[startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
+              "required": [],
+              "title": "startupProbe",
+              "type": "object"
+            }
+          },
+          "required": [
+            "image",
+            "config",
+            "extraEnvFrom",
+            "ports",
+            "extraVolumeMounts"
+          ],
+          "title": "app",
+          "type": "object"
+        },
+        "nginx": {
+          "additionalProperties": false,
+          "description": "NGINX container configuration",
+          "properties": {
+            "args": {
+              "description": "Arguments passed to the command or to the default ENTRYPOINT. Each\nelement is a string, as explained by `kubectl explain pod.spec.containers[].args`",
+              "items": {
+                "type": "string"
+              },
+              "required": [],
+              "title": "args"
+            },
+            "command": {
+              "description": "Command to override the container ENTRYPOINT. Each element is a\nstring, as explained by `kubectl explain pod.spec.containers[].command`",
+              "items": {
+                "type": "string"
+              },
+              "required": [],
+              "title": "command"
+            },
+            "config": {
+              "additionalProperties": false,
+              "description": "Container configuration using Configmap and / or Secret",
+              "properties": {
+                "env": {
+                  "additionalProperties": true,
+                  "description": "Key value pairs created using a ConfigMap and rendered as environment\nvariables inside container. Allows gotpl expressions, for example:\n`MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
+                  "required": [],
+                  "title": "env"
+                },
+                "envAnnotations": {
+                  "additionalProperties": true,
+                  "description": "Configmap annotations. Useful for helm hooks / ArgoCD waves",
+                  "required": [],
+                  "title": "envAnnotations"
+                },
+                "secretEnv": {
+                  "additionalProperties": true,
+                  "description": "Sensitive Key value pairs created using a Secret and rendered as\nenvironment variables inside container. Allows gotpl expressions, for\nexample: `MY_AWESOME_TPL_ENV_VAR: \"{{ .Values.global.myAwesomeEnvVar }}\"`\n**Values requires to be quoted** when is not a string (Numbers and booleans)",
+                  "required": [],
+                  "title": "secretEnv"
+                },
+                "secretEnvAnnotations": {
+                  "additionalProperties": true,
+                  "description": "Secret annotations. Useful for helm hooks / ArgoCD waves",
+                  "required": [],
+                  "title": "secretEnvAnnotations"
+                }
+              },
+              "required": [],
+              "title": "config",
+              "type": "object"
+            },
+            "env": {
+              "additionalProperties": true,
+              "description": "Key value pairs created as environment of container pod. This key has a\nhigher precedence than `config.env` and `config.secretEnv`. It allows gotpl\nexpressions.",
+              "required": [],
+              "title": "env"
+            },
+            "extraEnvFrom": {
+              "default": "",
+              "description": "String with a YAML list of extra sources of environment variables, as\nexplained by `kubectl explain pod.spec.containers.envFrom`. It is rendered\nwith tpl, so it allows gotpl expressions. See the jobs example below.",
+              "title": "extraEnvFrom",
+              "type": "string"
+            },
+            "extraVolumeMounts": {
+              "description": "Array of extra volume mounts to be added to the container. Each element can use\nfields as explained by `kubectl explain pod.spec.containers[].volumeMounts`",
+              "items": {
+                "required": []
+              },
+              "title": "extraVolumeMounts",
+              "type": "array"
+            },
+            "image": {
+              "additionalProperties": false,
+              "properties": {
+                "pullPolicy": {
+                  "default": "IfNotPresent",
+                  "description": "Image pullPolicy",
+                  "title": "pullPolicy",
+                  "type": "string"
+                },
+                "repository": {
+                  "default": "nginxinc/nginx-unprivileged",
+                  "description": "Image to use for deploying",
+                  "title": "repository",
+                  "type": "string"
+                },
+                "tag": {
+                  "default": "1.30.6-alpine",
+                  "description": "Overrides the image tag whose default is the main image tag or chart\nappVersion. Set it for third party images: their tag is not the appVersion.",
+                  "title": "tag",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "repository",
+                "pullPolicy",
+                "tag"
+              ],
+              "title": "image",
+              "type": "object"
+            },
+            "livenessProbe": {
+              "additionalProperties": true,
+              "description": "Define a custom\n[livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
+              "required": [],
+              "title": "livenessProbe",
+              "type": "object"
+            },
+            "persistence": {
+              "additionalProperties": true,
+              "description": "Enable persistence using a PersistentVolumeClaims. Dictionary keys are\nused as volume names, and values is the configuration of each volume.",
+              "required": [],
+              "title": "persistence"
+            },
+            "ports": {
+              "description": "Array of container ports. Each element can use fields as explained by\n`kubectl explain pod.spec.containers[].ports`",
+              "items": {
+                "required": [],
+                "type": "object"
+              },
+              "title": "ports",
+              "type": "array"
+            },
+            "readinessProbe": {
+              "additionalProperties": true,
+              "description": "Define a custom\n[readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
+              "required": [],
+              "title": "readinessProbe",
+              "type": "object"
+            },
+            "resources": {
+              "additionalProperties": true,
+              "description": "Container resources of the nginx sidecar. Empty on purpose: its CPU\nand memory depend on the traffic of the application. Set the CPU and\nmemory requests and the memory limit. A CPU limit is optional. If you set\none, set `worker_processes` in the nginx configuration to match it: with\n`auto`, nginx starts one worker per CPU of the node, not of the limit, and\nthe limit slows down every request of the pod. A LimitRange in the\nnamespace can set default values.",
+              "required": [],
+              "title": "resources"
+            },
+            "securityContext": {
+              "additionalProperties": true,
+              "description": "Overrides the first-level keys of `containerSecurityContext`, for\nexample `readOnlyRootFilesystem: false`. A nested key, like\n`capabilities`, replaces the default as a whole.",
+              "required": [],
+              "title": "securityContext"
+            },
+            "startupProbe": {
+              "additionalProperties": true,
+              "description": "Define a custom\n[startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",
+              "required": [],
+              "title": "startupProbe",
+              "type": "object"
+            }
+          },
+          "required": [
+            "image",
+            "config",
+            "extraEnvFrom",
+            "extraVolumeMounts"
+          ],
+          "title": "nginx",
+          "type": "object"
+        }
+      },
+      "required": [
+        "app",
+        "nginx"
+      ],
+      "title": "containers",
+      "type": "object"
+    },
+    "cronjobs": {
+      "additionalProperties": true,
+      "description": "Dictionary of cronjobs. Key is the cronjob name and value repeats a\ndeployment podTemplate adding custom cronjob fields.",
+      "required": [],
+      "title": "cronjobs"
+    },
+    "extraDeployments": {
+      "additionalProperties": true,
+      "description": "Dictionary of extra deployments. Key is the deployment name and value\nrepeats a deployment podTemplate adding custom deployments fields. Please see values.yaml for commented examples.",
+      "required": [],
+      "title": "extraDeployments"
+    },
+    "extraVolumes": {
+      "description": "Array of extra volumes to be added to the pod. Each element can use fields\nas explained by `kubectl explain pod.spec.volumes`",
+      "items": {
+        "required": []
+      },
+      "title": "extraVolumes",
+      "type": "array"
+    },
+    "fullnameOverride": {
+      "default": "",
+      "title": "fullnameOverride",
+      "type": "string"
+    },
+    "global": {
+      "description": "Global values are values that can be accessed from any chart or subchart by exactly the same name.",
+      "required": [],
+      "title": "global",
+      "type": "object"
+    },
+    "httpRoute": {
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {
+          "additionalProperties": true,
+          "description": "key value pairs for HTTPRoute annotations",
+          "required": [],
+          "title": "annotations"
+        },
+        "enabled": {
+          "default": false,
+          "description": "Enable HTTPRoute or not",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "hostnames": {
+          "description": "Allows gotpl expressions. See example below\nArray of strings, specifying hostnames",
+          "items": {
+            "required": []
+          },
+          "title": "hostnames",
+          "type": "array"
+        },
+        "labels": {
+          "additionalProperties": true,
+          "description": "key value pairs for HTTPRoute labels",
+          "required": [],
+          "title": "labels"
+        },
+        "parentRefs": {
+          "description": "Array of objects, specifying `name:` and optionally `group:`, `kind:`,\n`namespace:`, `sectionName:` and `port:`, which are all strings except\nfor `port:` which is an integer",
+          "items": {
+            "required": []
+          },
+          "title": "parentRefs",
+          "type": "array"
+        },
+        "rules": {
+          "description": "Array of objects, specifying `matches:` and `filters:`. Each one is an\narray of objects.",
+          "items": {
+            "required": [],
+            "type": "object"
+          },
+          "title": "rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "parentRefs",
+        "hostnames"
+      ],
+      "title": "httpRoute",
+      "type": "object"
+    },
+    "image": {
+      "additionalProperties": false,
+      "properties": {
+        "pullPolicy": {
+          "default": "IfNotPresent",
+          "description": "Main image pullPolicy defined as default value when a container dont set\nthis value",
+          "title": "pullPolicy",
+          "type": "string"
+        },
+        "repository": {
+          "default": "registry.k8s.io/pause",
+          "description": "Main image repository defined as default values when container dont set\nthis value. The default image is an example: it only waits, as a non-root\nuser and without ports, so the chart starts with the default values next to\nthe nginx sidecar on 8080. Replace it with the application image, and\nchange `tag` too.",
+          "title": "repository",
+          "type": "string"
+        },
+        "tag": {
+          "default": "3.10.2",
+          "description": "Main image tag defined as default values when container dont set\nthis value. The default is the tag of the example image. When you change\n`repository`, change the tag too, or set it to \"\" to use the chart\nappVersion.",
+          "title": "tag",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pullPolicy",
+        "repository",
+        "tag"
+      ],
+      "title": "image",
+      "type": "object"
+    },
+    "imagePullSecrets": {
+      "description": "Array of objects, each one having key `name:` and value is a secretName.\nAllows gotpl expressions",
+      "items": {
+        "required": []
+      },
+      "title": "imagePullSecrets",
+      "type": "array"
+    },
+    "ingress": {
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {
+          "additionalProperties": true,
+          "description": "key value pairs for ingress annotations",
+          "required": [],
+          "title": "annotations"
+        },
+        "className": {
+          "default": "",
+          "description": "IngressClass name",
+          "title": "className",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "description": "Enable ingress or not",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "hosts": {
+          "description": "Allows gotpl expressions. See example below\nArray of objects, specifying `host:` and `paths:`. The last is an array\nof key `path:` and value is the URI path",
+          "items": {
+            "required": []
+          },
+          "title": "hosts",
+          "type": "array"
+        },
+        "tls": {
+          "description": "Array of objects, specifying `secretName:` and `hosts:`. The last is\nan array of domains. Allows gotpl expressions",
+          "items": {
+            "required": []
+          },
+          "title": "tls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "className",
+        "hosts",
+        "tls"
+      ],
+      "title": "ingress",
+      "type": "object"
+    },
+    "initContainers": {
+      "description": "Array of initContainers. Each element can use fields as explained by\n`kubectl explain pod.spec.initContainers[]`",
+      "items": {
+        "required": []
+      },
+      "title": "initContainers",
+      "type": "array"
+    },
+    "jobs": {
+      "additionalProperties": true,
+      "description": "Dictionary of jobs. Key is the job name and value repeats a deployment\npodTemplate adding custom job fields.",
+      "required": [],
+      "title": "jobs"
+    },
+    "nameOverride": {
+      "default": "",
+      "title": "nameOverride",
+      "type": "string"
+    },
+    "nodeSelector": {
+      "additionalProperties": true,
+      "required": [],
+      "title": "nodeSelector"
+    },
+    "podAnnotations": {
+      "additionalProperties": true,
+      "required": [],
+      "title": "podAnnotations"
+    },
+    "podSecurityContext": {
+      "additionalProperties": true,
+      "description": "Pod securityContext of the Deployment, jobs, cronjobs and extraDeployments.\nThe defaults meet the PodSecurity `restricted` profile. The images must run as\na non-root numeric user: set `runAsUser` only when their `USER` is a name.",
+      "required": [],
+      "title": "podSecurityContext",
+      "type": "object"
+    },
+    "replicaCount": {
+      "default": 1,
+      "description": "Fixed scale used when autoscaling is disabled",
+      "title": "replicaCount",
+      "type": "integer"
+    },
+    "service": {
+      "additionalProperties": false,
+      "properties": {
+        "ports": {
+          "description": "Array of service ports. Each element can use fields as explained by\n`kubectl explain service.spec.ports`",
+          "items": {
+            "required": []
+          },
+          "title": "ports",
+          "type": "array"
+        },
+        "servicePort": {
+          "default": 8080,
+          "description": "Which service port will be used when multiple containers and ports can be\ndefined. Each element can use fields as explained by",
+          "title": "servicePort",
+          "type": "integer"
+        },
+        "type": {
+          "default": "ClusterIP",
+          "description": "Service type (ClusterIP, NodePort, LoadBalancer)",
+          "title": "type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "servicePort",
+        "ports"
+      ],
+      "title": "service",
+      "type": "object"
+    },
+    "serviceAccount": {
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {
+          "additionalProperties": true,
+          "description": "Annotations to add to the service account",
+          "required": [],
+          "title": "annotations"
+        },
+        "automount": {
+          "default": false,
+          "description": "Mount the service account token in the pods. Enable it only if the\napplication calls the Kubernetes API.",
+          "title": "automount",
+          "type": "boolean"
+        },
+        "create": {
+          "default": true,
+          "description": "Specifies whether a service account should be created",
+          "title": "create",
+          "type": "boolean"
+        },
+        "name": {
+          "default": "",
+          "description": "The name of the service account to use.\nIf not set and create is true, a name is generated using the fullname template",
+          "title": "name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "create",
+        "name",
+        "automount"
+      ],
+      "title": "serviceAccount",
+      "type": "object"
+    },
+    "tmpVolume": {
+      "additionalProperties": false,
+      "properties": {
+        "emptyDir": {
+          "additionalProperties": true,
+          "description": "emptyDir fields, for example `sizeLimit` or `medium`",
+          "required": [],
+          "title": "emptyDir"
+        },
+        "enabled": {
+          "default": true,
+          "description": "Mount an emptyDir on `/tmp` in every container, initContainers included:\nthe root filesystem is read-only",
+          "title": "enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "title": "tmpVolume",
+      "type": "object"
+    },
+    "tolerations": {
+      "items": {
+        "required": []
+      },
+      "title": "tolerations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "replicaCount",
+    "image",
+    "initContainers",
+    "imagePullSecrets",
+    "nameOverride",
+    "fullnameOverride",
+    "serviceAccount",
+    "tmpVolume",
+    "service",
+    "ingress",
+    "httpRoute",
+    "autoscaling",
+    "tolerations",
+    "extraVolumes"
+  ],
+  "type": "object"
+}
