@@ -75,6 +75,14 @@ managing container environment variables and persistence:
   is `app`, also in `php-fpm-nginx`. When you rename `app`, change it too.
   Each `extraDeployments.<name>` can set its own `defaultContainer`, one of its
   `containers`. It has no default: without it, that pod has no annotation.
+  * `helm template` and `helm install` fail when `defaultContainer` is not one
+    of the `containers` of the pod. `helm lint`, and so `make lint`, does not
+    detect it: Helm 3 and Helm 4 log the `fail` of a template as INFO, and the
+    lint passes.
+  * The same annotation in `podAnnotations` takes precedence, but the chart
+    still checks `defaultContainer`. When you write the annotation with another
+    container, set `defaultContainer: ""`. In an extraDeployment, remove its
+    `defaultContainer`.
 
 ConfigMaps and Secrets for `config.env` and `config.secretEnv` are named after
 the container, so containers with the same name in `containers`, `jobs`,
@@ -429,8 +437,9 @@ Annotate a key with `@schema` when the inferred schema is not correct:
   `cronjobs` and `extraDeployments` too, and the one of the commented `jobs`
   example in `values.yaml`. Otherwise helm-schema fails with
   `json-pointer ... /containers/properties/app not found`. Change
-  `defaultContainer` too: otherwise the chart fails with
-  `defaultContainer "app" must be one of the containers`.
+  `defaultContainer` too: otherwise `helm template` and `helm install` fail
+  with `defaultContainer "app" must be one of the containers`. `helm lint`
+  does not detect it.
 
 ## Helm docs
 

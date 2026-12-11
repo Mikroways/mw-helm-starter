@@ -431,7 +431,8 @@ containers:
 # `kubectl.kubernetes.io/default-container` annotation of the pod. It must be a
 # key of `containers`: when you rename the `app` container, change it too. Set
 # it to "" to remove the annotation. The same annotation in `podAnnotations`
-# takes precedence.
+# takes precedence, but the chart still checks this value: when you write the
+# annotation with another container, set it to "".
 defaultContainer: app
 
 # -- Array of objects, each one having key `name:` and value is a secretName.
@@ -462,6 +463,9 @@ serviceAccount:
   # application calls the Kubernetes API.
   automount: false
 
+# A `kubectl.kubernetes.io/default-container` annotation here takes precedence
+# over `defaultContainer`, but the chart still checks `defaultContainer`. When
+# you write the annotation with another container, set `defaultContainer: ""`.
 # @schema
 # type: object
 # additionalProperties: true
@@ -756,7 +760,8 @@ extraDeployments: {}
   #   # several containers, in the `kubectl.kubernetes.io/default-container`
   #   # annotation of the pod. It must be a key of `containers`. Without it, the
   #   # pod has no annotation. The same annotation in `podAnnotations` takes
-  #   # precedence.
+  #   # precedence, but the chart still checks this value: when you write the
+  #   # annotation with another container, remove this key.
   #   defaultContainer: queue
   #   containers:
   #     queue:
