@@ -30,6 +30,11 @@ initContainers: []
   #       value: myservice
   #   command: ['sh', '-c', 'echo Initializing $SERVICE']
 
+# @schema
+# type: object
+# additionalProperties:
+#   $ref: "#/properties/containers/properties/app"
+# @schema
 containers:
   # -- FPM container configuration. Key will be used as name of containers and
   # other resources like configmaps, secrets or persistentVolumes. In this case
@@ -45,6 +50,25 @@ containers:
       tag: ""
 
     # @schema
+    # type: array
+    # items:
+    #   type: string
+    # @schema
+    # -- Command to override the container ENTRYPOINT. Each element is a
+    # string, as explained by `kubectl explain pod.spec.containers[].command`
+    command: []
+
+    # @schema
+    # type: array
+    # items:
+    #   type: string
+    # @schema
+    # -- Arguments passed to the command or to the default ENTRYPOINT. Each
+    # element is a string, as explained by `kubectl explain pod.spec.containers[].args`
+    args: []
+
+    # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Container resources. Empty on purpose: set the CPU and memory requests
@@ -55,6 +79,7 @@ containers:
     resources: {}
 
     # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Key value pairs created as environment of container pod. This key has a
@@ -67,18 +92,21 @@ containers:
     config:
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Configmap annotations. Useful for helm hooks / ArgoCD waves
       envAnnotations: {}
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Secret annotations. Useful for helm hooks / ArgoCD waves
       secretEnvAnnotations: {}
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Key value pairs created using a ConfigMap and rendered as environment
@@ -91,6 +119,7 @@ containers:
         # MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Sensitive Key value pairs created using a Secret and rendered as
@@ -109,6 +138,11 @@ containers:
       # - secretRef:
       #     name: "{{ .Values.global.extraSecret }}"
 
+    # @schema
+    # type: array
+    # items:
+    #   type: object
+    # @schema
     # -- Array of container ports. Each element can use fields as explained by
     # `kubectl explain pod.spec.containers[].ports`
     ports: []
@@ -117,6 +151,7 @@ containers:
     #   protocol: TCP
 
     # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Enable persistence using a PersistentVolumeClaims. Dictionary keys are
@@ -146,6 +181,7 @@ containers:
       #   readOnly: true
 
     # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Overrides the first-level keys of `containerSecurityContext`, for
@@ -154,7 +190,9 @@ containers:
     securityContext: {}
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -169,7 +207,9 @@ containers:
       periodSeconds: 10
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -184,7 +224,9 @@ containers:
       periodSeconds: 5
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -205,6 +247,25 @@ containers:
       tag: "1.30.6-alpine"
 
     # @schema
+    # type: array
+    # items:
+    #   type: string
+    # @schema
+    # -- Command to override the container ENTRYPOINT. Each element is a
+    # string, as explained by `kubectl explain pod.spec.containers[].command`
+    command: []
+
+    # @schema
+    # type: array
+    # items:
+    #   type: string
+    # @schema
+    # -- Arguments passed to the command or to the default ENTRYPOINT. Each
+    # element is a string, as explained by `kubectl explain pod.spec.containers[].args`
+    args: []
+
+    # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Container resources of the nginx sidecar. Empty on purpose: its CPU
@@ -217,6 +278,7 @@ containers:
     resources: {}
 
     # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Key value pairs created as environment of container pod. This key has a
@@ -229,18 +291,21 @@ containers:
     config:
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Configmap annotations. Useful for helm hooks / ArgoCD waves
       envAnnotations: {}
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Secret annotations. Useful for helm hooks / ArgoCD waves
       secretEnvAnnotations: {}
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Key value pairs created using a ConfigMap and rendered as environment
@@ -252,6 +317,7 @@ containers:
         # MY_AWESOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
 
       # @schema
+      # type: object
       # additionalProperties: true
       # @schema
       # -- Sensitive Key value pairs created using a Secret and rendered as
@@ -269,6 +335,11 @@ containers:
       # - secretRef:
       #     name: "{{ .Values.global.extraSecret }}"
 
+    # @schema
+    # type: array
+    # items:
+    #   type: object
+    # @schema
     # -- Array of container ports. Each element can use fields as explained by
     # `kubectl explain pod.spec.containers[].ports`
     ports:
@@ -277,6 +348,7 @@ containers:
         protocol: TCP
 
     # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Enable persistence using a PersistentVolumeClaims. Dictionary keys are
@@ -306,6 +378,7 @@ containers:
       #   readOnly: true
 
     # @schema
+    # type: object
     # additionalProperties: true
     # @schema
     # -- Overrides the first-level keys of `containerSecurityContext`, for
@@ -314,7 +387,9 @@ containers:
     securityContext: {}
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -326,7 +401,9 @@ containers:
         port: http
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -338,7 +415,9 @@ containers:
         port: http
 
     # @schema
+    # type: object
     # additionalProperties: true
+    # properties: {}
     # @schema
     # -- Define a custom
     # [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
@@ -363,6 +442,7 @@ serviceAccount:
   # Specifies whether a service account should be created
   create: true
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # Annotations to add to the service account
@@ -375,13 +455,16 @@ serviceAccount:
   automount: false
 
 # @schema
+# type: object
 # additionalProperties: true
 # @schema
 # @ignored
 podAnnotations: {}
 
 # @schema
+# type: object
 # additionalProperties: true
+# properties: {}
 # @schema
 # -- Pod securityContext of the Deployment, jobs, cronjobs and extraDeployments.
 # The defaults meet the PodSecurity `restricted` profile. The images must run as
@@ -393,7 +476,9 @@ podSecurityContext:
   # fsGroup: 2000
 
 # @schema
+# type: object
 # additionalProperties: true
+# properties: {}
 # @schema
 # -- Default securityContext of every container, initContainers included. The
 # `securityContext` of a container overrides its first-level keys: a nested key,
@@ -412,6 +497,7 @@ tmpVolume:
   # the root filesystem is read-only
   enabled: true
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- emptyDir fields, for example `sizeLimit` or `medium`
@@ -441,6 +527,7 @@ ingress:
   className: ""
 
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- key value pairs for ingress annotations
@@ -476,6 +563,7 @@ httpRoute:
   enabled: false
 
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- key value pairs for HTTPRoute annotations
@@ -494,6 +582,11 @@ httpRoute:
       #    - "{{ .Values.global.ingress.host }}"
       #    - chart-example.local
 
+  # @schema
+  # type: array
+  # items:
+  #   type: object
+  # @schema
   # -- Array of objects, specifying `matches:` and `filters:`. Each one is an
   # array of objects.
   rules:
@@ -508,6 +601,7 @@ httpRoute:
       #     statusCode: 301
 
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- key value pairs for HTTPRoute labels
@@ -521,12 +615,20 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # @ignored
 nodeSelector: {}
 
 # @ignored
 tolerations: []
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # @ignored
 affinity: {}
 
@@ -538,7 +640,14 @@ extraVolumes: []
 
 
 # @schema
-# additionalProperties: true
+# type: object
+# additionalProperties:
+#   type: object
+#   properties:
+#     containers:
+#       type: object
+#       additionalProperties:
+#         $ref: "#/properties/containers/properties/app"
 # @schema
 # -- Dictionary of jobs. Key is the job name and value repeats a deployment
 # podTemplate adding custom job fields.
@@ -547,6 +656,7 @@ jobs: {}
   # ## -- Database migrations job example
   # db-migrations:
   #   # @schema
+  #   # type: object
   #   # additionalProperties: true
   #   # @schema
   #   # -- Job annotations
@@ -556,11 +666,14 @@ jobs: {}
   #   restartPolicy: Never
 
   #   # @schema
-  #   # additionalProperties: true
+  #   # type: object
+  #   # additionalProperties:
+  #   #   $ref: "#/properties/containers/properties/app"
   #   # @schema
   #   containers:
   #     migrate:
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Dictionary allows to define repository, tag and imagePullPolicy. If
@@ -578,11 +691,13 @@ jobs: {}
   #         - --force
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       resources: {}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       env: {}
@@ -601,18 +716,27 @@ jobs: {}
   #       extraVolumeMounts: []
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       securityContext: {}
 
 # @schema
-# additionalProperties: true
+# type: object
+# additionalProperties:
+#   type: object
+#   properties:
+#     containers:
+#       type: object
+#       additionalProperties:
+#         $ref: "#/properties/containers/properties/app"
 # @schema
 # -- Dictionary of extra deployments. Key is the deployment name and value
 # repeats a deployment podTemplate adding custom deployments fields. Please see values.yaml for commented examples.
 # @default -- See values.yaml for examples
 extraDeployments: {}
   # # @schema
+  # # type: object
   # # additionalProperties: true
   # # @schema
   # # -- Queue worker deployment
@@ -620,6 +744,7 @@ extraDeployments: {}
   #   containers:
   #     queue:
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Dictionary allows to define repository, tag and imagePullPolicy. If
@@ -633,11 +758,13 @@ extraDeployments: {}
   #         - --tries=3
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       resources: {}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       env: {}
@@ -654,6 +781,7 @@ extraDeployments: {}
   #           {{- end }}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       persistence: {}
@@ -661,11 +789,13 @@ extraDeployments: {}
   #       extraVolumeMounts: []
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       securityContext: {}
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Define a custom
@@ -680,6 +810,7 @@ extraDeployments: {}
   #         periodSeconds: 10
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Define a custom
@@ -694,6 +825,7 @@ extraDeployments: {}
   #         periodSeconds: 10
 
   #       # @schema
+  #       # type: object
   #       # additionalProperties: true
   #       # @schema
   #       # -- Define a custom
@@ -701,7 +833,14 @@ extraDeployments: {}
   #       startupProbe: {}
 
 # @schema
-# additionalProperties: true
+# type: object
+# additionalProperties:
+#   type: object
+#   properties:
+#     containers:
+#       type: object
+#       additionalProperties:
+#         $ref: "#/properties/containers/properties/app"
 # @schema
 # -- Dictionary of cronjobs. Key is the cronjob name and value repeats a
 # deployment podTemplate adding custom cronjob fields.

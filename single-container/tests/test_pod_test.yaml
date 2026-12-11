@@ -33,8 +33,9 @@ tests:
               cpu: 10m
               memory: 16Mi
             limits:
-              cpu: 50m
               memory: 32Mi
+      - notExists:
+          path: spec.containers[0].resources.limits.cpu
   - it: Should not write the response to the read-only root filesystem
     asserts:
       - contains:

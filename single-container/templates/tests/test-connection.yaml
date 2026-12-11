@@ -29,12 +29,14 @@ spec:
         capabilities:
           drop:
             - ALL
+      # Measured with busybox 1.37 and wget --spider against nginx-unprivileged,
+      # in 3 runs: memory peak 1.3 to 1.7 MB, CPU usage 24 to 48 ms. There is no
+      # CPU limit: it only throttles a pod that ends in less than a second.
       resources:
         requests:
           cpu: 10m
           memory: 16Mi
         limits:
-          cpu: 50m
           memory: 32Mi
   restartPolicy: Never
 {{- end }}

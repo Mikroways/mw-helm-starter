@@ -30,6 +30,10 @@ fullnameOverride: ""
 serviceAccount:
   # Specifies whether a service account should be created
   create: true
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # Annotations to add to the service account
   annotations: {}
   # The name of the service account to use.
@@ -39,11 +43,20 @@ serviceAccount:
   # application calls the Kubernetes API.
   automount: false
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # --Key value pairs created as environtment of container pod. This key has a
 # higher precedense than `config.env` and `config.secretEnv`. It allows gotpl
 # expressions.
 env: {}
 
+# @schema
+# type: array
+# items:
+#   type: object
+# @schema
 # -- Array of container ports. Each element can use fields as explained by
 # `kubectl explain pod.spec.containers[].ports`
 ports:
@@ -51,6 +64,10 @@ ports:
     containerPort: 8080
     protocol: TCP
 config:
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # --Key value pairs created using a ConfigMap and rendered as environment
   # variables inside container.Allows gotpl expressions, for example:
   # `MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
@@ -58,15 +75,28 @@ config:
     # MY_AWESOME_ENV_VAR: "my awesome var"
     # MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"
 
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # --Sensitive Key value pairs created using a Secret and rendered as
   # environment variables inside container.Allows gotpl expressions, for
   # example: `MY_AWSOME_TPL_ENV_VAR: "{{ .Values.global.myAwesomeEnvVar }}"`
   secretEnv: {}
     # MY_SECRET_ENV_VAR: "supersecret"
     # MY_SECRET_TPL_ENV_VAR: "{{ .Values.global.superSecret }}"
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # @ignored
 podAnnotations: {}
 
+# @schema
+# type: object
+# additionalProperties: true
+# properties: {}
+# @schema
 # -- Pod securityContext. The defaults meet the PodSecurity `restricted` profile.
 # The image must run as a non-root numeric user: set `runAsUser` only when its
 # `USER` is a name.
@@ -76,6 +106,11 @@ podSecurityContext:
     type: RuntimeDefault
   # fsGroup: 2000
 
+# @schema
+# type: object
+# additionalProperties: true
+# properties: {}
+# @schema
 # -- Container securityContext. The defaults meet the PodSecurity `restricted`
 # profile. The root filesystem is read-only: the application can write only to
 # `/tmp` (see `tmpVolume`) and to the volumes you mount.
@@ -93,6 +128,11 @@ service:
   # defined. Each element can use fields as explained by
   servicePort: 8080
 
+  # @schema
+  # type: array
+  # items:
+  #   type: object
+  # @schema
   # -- Array of service ports. Each element can use fields as explained by
   # `kubectl explain service.spec.ports`
   ports:
@@ -110,6 +150,10 @@ ingress:
   enabled: false
   # -- IngressClass name
   className: ""
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # -- key value pairs for ingress annotations
   annotations: {}
     # kubernetes.io/ingress.class: nginx
@@ -140,6 +184,10 @@ ingress:
 httpRoute:
   # -- Enable HTTPRoute or not
   enabled: false
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # -- key value pairs for HTTPRoute annotations
   annotations: {}
   # -- Array of objects, specifying `name:` and optionally `group:`, `kind:`,
@@ -162,35 +210,68 @@ httpRoute:
       #          scheme: https
       #          statusCode: 301
   # @schema
+  # type: object
   # additionalProperties: true
   # @schema
   # -- key value pairs for HTTPRoute labels
   labels: {}
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # -- Define a custom [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
 livenessProbe: {}
 # httpGet:
 #   path: /
 #   port: http
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # -- Define a custom [readinessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
 readinessProbe: {}
 # httpGet:
 #   path: /
 #   port: http
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # -- Define a custom [startupProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
 startupProbe: {}
 # httpGet:
 #   path: /
 #   port: http
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # -- Container resources. Empty on purpose: set the CPU and memory requests
 # and the memory limit of the application, and write down where the values
 # come from. A CPU limit is optional: it throttles the container even when the
 # node has free CPU. A LimitRange in the namespace can set default values.
 resources: {}
 
+# @schema
+# type: object
+# properties:
+#   enabled:
+#     type: boolean
+#     description: Manage if HPA will be used for autoscaling
+#   minReplicas:
+#     type: integer
+#   maxReplicas:
+#     type: integer
+#   targetCPUUtilizationPercentage:
+#     type: integer
+#   targetMemoryUtilizationPercentage:
+#     type: [integer, "null"]
+#     description: Not set by default. null removes it when another values file sets it
+# @schema
 autoscaling:
   # -- Manage if HPA will be used for autoscaling
   enabled: false
@@ -199,18 +280,30 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   # targetMemoryUtilizationPercentage: 80
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # @ignored
 nodeSelector: {}
 
 # @ignored
 tolerations: []
 
+# @schema
+# type: object
+# additionalProperties: true
+# @schema
 # @ignored
 affinity: {}
 
 tmpVolume:
   # -- Mount an emptyDir on `/tmp`: the root filesystem is read-only
   enabled: true
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # -- emptyDir fields, for example `sizeLimit` or `medium`
   emptyDir: {}
 
@@ -232,12 +325,20 @@ persistence:
   # -- the desired access modes the volume should have.
   accessModes:
     - ReadWriteOnce
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # -- Annotations to be added to the PersistentVolumeClaim
   annotations: {}
   # -- provide an existing PersistentVolumeClaim
   existingClaim: ""
   # -- Name of the StorageClass required by the claim.
   storageClassName: ""
+  # @schema
+  # type: object
+  # additionalProperties: true
+  # @schema
   # -- represents the minimum and maximum resources the volume should have.
   resources: {}
   # -- Name for volume used inside pod volumes definition

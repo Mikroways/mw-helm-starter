@@ -365,15 +365,82 @@ The helm test pod (`templates/tests/test-connection.yaml`) also meets the
 `restricted` profile. It runs `busybox` as user `65534`, because the `busybox`
 image runs as root.
 
+## Values schema
+
+Each starter has a `values.schema.json`, generated with
+[helm-schema](https://github.com/dadav/helm-schema) from the `@schema`
+annotations and the defaults of its `values.yaml`. `helm create -p` copies the
+schema to the new chart. Helm validates the values against it in
+`helm install`, `helm upgrade`, `helm template` and `helm lint`, and
+helm-unittest validates the values of each test. A value with a wrong type, or
+a key that the chart does not know, fails before Helm renders the templates:
+
+```console
+$ helm lint my-chart --set containers.app.extraEnvFrom[0].secretRef.name=x
+[ERROR] values.yaml: - at '/containers/app/extraEnvFrom': got array, want string
+```
+
+When you change `values.yaml`, regenerate the schema and commit both files.
+Use helm-schema `0.24.0`, the version of the CI, with the same flags:
+
+```sh
+# In this repository: the three starters
+make schema
+
+# In a chart created from a starter
+helm-schema --append-newline --skip-auto-generation required --chart-search-root my-chart
+```
+
+`make schema` uses the `helm-schema` binary, or the
+`ghcr.io/dadav/helm-schema` image when the binary is not installed. With
+rootless podman, add `DOCKER_USER_FLAGS="--userns=keep-id --user $(id -u):$(id -g)"`.
+
+The schema does not set `required`: Helm validates the values after it merges
+them with the defaults, so a key is missing only when you set it to `null` to
+remove it. The image tags are strings: in `--set`, a tag with only digits is a
+number, so use `--set-string image.tag=...`.
+
+The CI runs `make schema-check`: it fails when a `values.schema.json` is
+missing or differs from the one that its `values.yaml` generates.
+
+Annotate a key with `@schema` when the inferred schema is not correct:
+
+* A map that the user fills, like `env` or `annotations`:
+  `type: object` and `additionalProperties: true`. An annotation replaces the
+  inferred type: always write `type`.
+* A Kubernetes object that the chart copies as is, like `podSecurityContext` or
+  a probe: `type: object`, `additionalProperties: true` and `properties: {}`.
+  Kubernetes validates its fields.
+* A list with a default element, like `ports`: `type: array` and
+  `items: {type: object}`.
+  Without it, the schema accepts only the fields of the default element.
+* A container that the chart adds with the same fields as `app`: in
+  `multiple-containers` and `php-fpm-nginx`, the extra containers of
+  `containers`, `jobs`, `cronjobs` and `extraDeployments` use
+  `$ref: "#/properties/containers/properties/app"`. They are rendered with the
+  same template, so they have the same fields and the same types. If you
+  rename the `app` container, change the `$ref` of `containers`, `jobs`,
+  `cronjobs` and `extraDeployments` too, and the one of the commented `jobs`
+  example in `values.yaml`. Otherwise helm-schema fails with
+  `json-pointer ... /containers/properties/app not found`.
+
 ## Helm docs
 
 Default values are written using [helm-docs](https://github.com/norwoodj/helm-docs) format. We also provide GH Actions for:
 
+* Check that each `values.schema.json` matches its `values.yaml`, using
+  [helm-schema](https://github.com/dadav/helm-schema)
 * Lint charts using [helm chart testing](https://github.com/helm/chart-testing)
 * Unit test helm charts using [helm unittest plugin](https://github.com/helm-unittest/helm-unittest)
+
+`make lint` uses the `ct` binary, or the
+`quay.io/helmpack/chart-testing` image when `ct` is not installed. The CI uses
+the `ct` binary with Helm `v4.3.3`. The image brings its own Helm, which is
+Helm 3 (`v3.16.4` in `v3.15.0`): `make lint` with the image does not test the
+charts with Helm 4. To lint with Helm 4, install `ct` and run `make lint`
+again.
 
 # TODO
 
 * [ ] single container don't implement jobs nor cronjob templates. Single container was created with SPA applications in mind
-* [ ] add chart schemas using [helm-schema](https://github.com/dadav/helm-schema)
 * [ ] Implement gateway API templates?
