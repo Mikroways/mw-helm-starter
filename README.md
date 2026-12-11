@@ -420,7 +420,8 @@ Annotate a key with `@schema` when the inferred schema is not correct:
   `$ref: "#/properties/containers/properties/app"`. They are rendered with the
   same template, so they have the same fields and the same types. If you
   rename the `app` container, change the `$ref` of `containers`, `jobs`,
-  `cronjobs` and `extraDeployments` too. Otherwise helm-schema fails with
+  `cronjobs` and `extraDeployments` too, and the one of the commented `jobs`
+  example in `values.yaml`. Otherwise helm-schema fails with
   `json-pointer ... /containers/properties/app not found`.
 
 ## Helm docs
